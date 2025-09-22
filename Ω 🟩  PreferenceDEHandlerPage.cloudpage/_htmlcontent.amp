@@ -1,0 +1,1012 @@
+  <html>
+
+  <head>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Pref_DE</title>
+    <style>
+       h1 {
+    text-align: center;
+    font-weight: 700;
+    margin-top: 20px;
+    font-size: 36px;
+    color: #2c3e50;
+  }
+
+  h2 {
+    font-size: 22px;
+    color: #34495e;
+    margin-left: 30px;
+  }
+
+      .lab {
+        /* padding: 5px 30px; */
+        width: auto;
+        /* border-radius: 10px; */
+        font-size: 20px;
+        color: rgb(0, 0, 0);
+        /* cursor: pointer;
+          display: inline-block; */
+      }
+
+      .bdy {
+        font-family: Avenir;
+        padding-top: 100px;
+      }
+
+      #myform_firstname_error {
+        display: flex;
+        margin-left: 10px;
+        font-size: 16px;
+        color: #eb1313;
+        /* position: fixed;
+        top: 170px;
+        left: 170px; */
+      }
+
+      .table-wrapper {
+      flex: 1;
+  overflow-x: auto;
+  margin-top: 20px;
+      }
+      .main-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+  padding: 0 30px;
+  flex-wrap: wrap;
+}
+
+.form-container {
+  flex: 0 0 400px;
+  align-self: flex-start;
+}
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 8px;
+        border: 1px solid #ddd;
+      }
+
+      th {
+        background-color: #f2f2f2;
+      }
+
+      .inputt {
+        padding: 2px 10px;
+        width: auto;
+        border-radius: 10px;
+        background: #f2f2f25c;
+        border: 1px solid rgb(202, 202, 202);
+        font-size: 20px;
+        color: rgb(0, 0, 0);
+        cursor: pointer;
+        display: inline-block;
+        font-family: Avenir;
+        font-weight: normal;
+      }
+
+
+
+
+      /* Table Scroll */
+      .fixed_header {
+        width: 95%;
+        table-layout: fixed;
+        border-collapse: collapse;
+      }
+
+      .fixed_header tbody {
+        overflow: auto !important;
+        height: auto !important;
+        width: 100%;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+
+      .fixed_header thead tr,
+      .fixed_header tbody tr {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: Center;
+      }
+
+      /*
+        .fixed_header thead {
+        background: black;
+        color: #fff;
+        } */
+
+      .fixed_header th,
+      .fixed_header td {
+        padding: 5px;
+        /* text-align: left; */
+        width: 20%;
+      }
+
+      /*
+        .fixed_header th:last-child {
+        padding-right: 11px;
+        } */
+
+      body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f7f8fc;
+    margin: 0;
+    padding: 0;
+    color: #333;
+  }
+
+  label.lab {
+    font-size: 18px;
+    color: #2c3e50;
+    font-weight: 500;
+    margin-right: 10px;
+  }
+
+  input.inputt, input.Descripttion, select {
+    font-size: 16px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    width: 250px;
+    background: #fafafa;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  input.inputt:focus,
+  input.Descripttion:focus,
+  select:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+    outline: none;
+    background-color: #fff;
+  }
+
+
+
+
+  table {
+    width: 95%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+  }
+
+  th {
+    background-color: #ecf0f1;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  td span.label {
+    font-weight: 500;
+  }
+
+  input.edit-input {
+    padding: 6px 10px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    display: none;
+    width: 90%;
+  }
+
+  button.edit-btn {
+    background-color: #16a085;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  button.edit-btn:hover {
+    background-color: #138d75;
+  }
+
+  .error {
+    color: #e74c3c;
+    font-size: 14px;
+    margin-top: 5px;
+    display: block;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    padding: 0 30px;
+  }
+
+  /* Modal Overlay */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+/* Modal Content Box */
+.modal-content {
+  background: linear-gradient(135deg, #ffffff, #f0f8ff);
+  padding: 8px 28px;
+  border-radius: 15px;
+  width: 450px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  animation: slideDown 0.3s ease-out;
+  font-family: 'Inter', sans-serif;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-content h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #2c3e50;
+  font-weight: 700;
+  font-size: 24px;
+}
+
+/* Form Elements */
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  color: #34495e;
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background-color: #fdfdfd;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #5dade2;
+  box-shadow: 0 0 6px rgba(52, 152, 219, 0.4);
+  outline: none;
+  background-color: #fff;
+}
+
+/* Button Group - Centered */
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+/* Primary Save Button */
+.btn-primary {
+  background-color: #667eea;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background-color:rgb(81, 113, 252);
+}
+
+/* Secondary Cancel Button */
+.btn-secondary {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  font-weight: 600;
+}
+
+.btn-secondary:hover {
+  background-color: #c0392b;
+}
+.button-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  padding: 15px 30px;
+}
+.header {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 0 0 20px 20px;
+  padding: 20px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999; /* keep it above other content */
+  flex-wrap: wrap;
+  gap: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .title {
+    font-size: 18px;
+    white-space: normal;
+    text-align: right;
+  }
+}
+.title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+     white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 30px;
+    color: #667eea;
+   text-align: right;
+    font-weight: 500;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    background: transparent;
+}
+
+.logo img {
+  background-color: transparent !important;
+}
+ .logo::before {
+            font-size: 48px;
+            background: none;
+            -webkit-text-fill-color: #667eea;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        /* Toggle Switch Style */
+        .switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.switch input[type="checkbox"] {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: relative;
+  width: 46px;
+  height: 24px;
+  background-color: #ccc;
+  border-radius: 30px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+/* Toggle ON (checked) styles */
+input:checked + .slider {
+  background-color: #4CAF50;
+}
+input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+.site-footer {
+  text-align: center;
+  padding: 10px 0;
+  background-color: #f8f8f8;
+  font-size: 14px;
+  color: #555;
+}
+.switch input[type="checkbox"] {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+input.edit-input {
+  display: none;
+}
+<!-- Desc Box CSS -->
+ form#modalForm {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 1rem;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+  }
+  .form-group {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  input[type="text"],
+  select,
+  textarea {
+    padding: 0.5rem;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical; /* allow vertical resize */
+    min-height: 40px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  textarea {
+    min-height: 80px; /* initial height */
+    font-family: inherit;
+  }
+
+  .form-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .btn-primary {
+    background-color: #007bff;
+    border: none;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+border-radius: 17px
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background-color: #0056b3;
+  }
+
+  #messageBox {
+    flex-grow: 1;
+    font-size: 0.9rem;
+    color: green;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 480px) {
+    form#modalForm {
+      padding: 0.5rem;
+    }
+  }
+
+    </style>
+
+  </head>
+  <script runat="server">
+        Platform.Load("core", "1");
+
+      if (Request.Method == "POST") {
+
+          try {
+
+          /*  function getRandomNumber(min, max) {
+              return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            var randomNumber = getRandomNumber(1, 100);
+            //Write("<br> Random Number: " + randomNumber);
+            */
+            var prefInput = Request.GetFormField("inputField");
+            var descriptionInput =  Request.GetFormField("descriptionField");
+        var categoryInput = Request.GetFormField("preferenceSelect");
+            Write("<br> Preference Name value from InputField: " + prefInput +"<br><br>");
+             Write("<br> Preference Name value from Descrition: " + descriptionInput +"<br><br>");
+         Write("<br> Preference Name value from categoryInput: " + categoryInput +"<br><br>");
+
+            function capitalizeFirstLetters(input) {
+              return input.replace(/\w\S*/g, function (txt) {
+                return txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase();
+              });
+            }
+
+            // Sample input string
+            var inputString = prefInput;
+
+            // Call the function with the input string
+            var resultPrefInput = capitalizeFirstLetters(inputString);
+            //Write("Result Value: " + resultPrefInput);
+
+           if (resultPrefInput != "" && resultPrefInput != null && resultPrefInput != undefined) {
+
+              var customerKey  = "5F911D18-CC8E-4F9F-8485-6AD81AEFD0C7";
+
+              var de = DataExtension.Init(customerKey);
+              var validateDE = de.Rows.Retrieve({
+                Property: "Preference_Name",
+                SimpleOperator: "equals",
+                Value: resultPrefInput
+              });
+              Write("RetrievedRow: "+Stringify(validateDE)+"<br>");
+              Write("ValidateDE Length: "+Stringify(validateDE.length)+"<br>");
+
+
+              var prefNameValue = "";
+
+              if (validateDE.length() > 0) {
+
+              for (var i = 0; i < validateDE.length; i++) {
+
+                  prefNameValue = validateDE[i]["Preference_Name"];
+                  Write("prefNameValue: "+Stringify(prefNameValue)+"<br><br>");
+
+                } //forloop
+
+              }//validateDE.length()
+
+            if (resultPrefInput == prefNameValue) {
+                // Write(resultPrefInput + " Preference already exist");
+                //var stringToDisplay = "Preference already exist";
+                var existVal = prefNameValue+ " "+"preference already exist";
+
+                Variable.SetValue("@existShowVal", existVal);
+                Write("existVal: "+Stringify(existVal)+"<br><br>");
+
+              } else {
+
+              //  var statusVal = "Active";
+              //  var evtDateTime = new Date().toLocaleString();
+              //  var actDate = Platform.Function.TreatAsContent("\%\%=FormatDate('" + evtDateTime + "','iso')=\%\%");
+                var BUID ;
+                var description;
+
+                var jsonPayload =
+                    {
+                      "Name" : resultPrefInput,
+                      "BUID" : categoryInput,
+                      "description" : descriptionInput,
+                      "ListId" : ""
+
+                    }; //jsonpayload
+
+                var jsonArray  = [];
+                jsonArray.push(jsonPayload);
+
+                Write("<br>Json array : "+ Stringify(jsonArray)+ "<br>");
+
+                if (jsonArray) {
+
+                  Write("Calling form  jsonArray: "+"<br><br>");
+
+                  var url = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/b4jj0oki1s5";
+                  var contentType = "application/json";
+                  var singlePayload = Platform.Function.Stringify(jsonArray);
+
+                  try {
+
+                    if (validateDE.length == 0 && resultPrefInput != prefNameValue) {
+
+                      Write("Posted Once"+"<br><br>");
+
+                    var postResult = HTTP.Post(url, contentType, singlePayload);
+
+                    Write("postResult:  "+Stringify(postResult));
+                    Write("<br>POST to " + url + " | StatusCode: " + postResult.StatusCode);
+                   // Write("<br>Response: " + postResult.Response);
+                    } //if (validateDE.length == 0 && resultPrefInput != prefNameValue)
+                    else{
+
+                      Write("Preference is already exist in DE"+"<br><br>");
+
+                    }// else (validateDE.length == 0 && resultPrefInput != prefNameValue)
+
+                  } catch (e) {
+                    Write("<br>Error posting to " +url+ ": " + String(e));
+                  }
+                }//if (jsonArray)
+
+                //var actDate = new Date().toISOString();
+              }// else of (resultPrefInput == prefNameValue)
+
+            } else {
+              Write("Enter correct value");
+            }// if (resultPrefInput != "" && resultPrefInput != null && resultPrefInput != undefined)
+
+          } catch (err) {
+            Write("<br/><br/><br/><b>Error Message:</b><br/> " + Stringify(err.message) + "<br><br><b>Description:</b> <br/>" + Stringify(err.description));
+          }//catch
+        } // if(Request.Method == "POST")
+
+      </script>
+
+  <body class="bdy">
+
+    <div class="header">
+            <div class="logo"><a href="https://www.icreon.com/"><img src="C:\Users\MohdFarhan\Downloads/icreonlogo-removebg-preview.png" alt="UMass" width="200" height="37"></a></div>
+            <div class="title">Preference Management Tool</div>
+        </div>
+    <div>
+
+      <!-- Start  -->
+
+        <div class="main-content">
+  <!-- Left Side: Add Preference Form -->
+  <div class="form-container">
+    <div class="modal-content">
+      <h2>Add New Preference</h2>
+      <form id="modalForm" action="#" method="POST">
+  <div class="form-group">
+    <label for="inputField">Preference Name:</label>
+    <input type="text" name="inputField" id="inputField" required placeholder="e.g., Weekly Newsletter" />
+  </div>
+
+  <div class="form-group">
+     <label for="preferenceSelect">Select  a Category :</label>
+                <select name="preferenceSelect" id="preferenceSelect" required class="inputt">
+
+                  <script runat="server">
+                    Platform.Load("core","1.1");
+                    try {
+                      var deCat = DataExtension.Init("0E4DBF0E-28AD-49AF-9928-3BDB978BC65B");
+                      var catRows = deCat.Rows.Retrieve();
+                      for (var i in catRows) {
+                        Write("<option value='" + catRows[i]["BU_Id"] + "'>" + catRows[i]["BU_Name"] + "</option>");
+                      }
+                    } catch (e) { Write("<!-- Category DE retrieval failed -->"); }
+                  </script>
+                </select>
+  </div>
+
+  <div class="form-group">
+    <label for="descriptionField">Description:</label>
+    <!-- Changed input to textarea -->
+    <input name="descriptionField" id="descriptionField" required placeholder="Short description"/>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-primary">Save</button>
+    <div id="messageBox"></div>
+  </div>
+</form>
+    </div>
+  </div>
+        <div class="table-wrapper">
+</div>
+
+          <table>
+            <tr style="display: flex;">
+                <div class="button-wrapper">
+                </div>
+
+</tr>
+
+          </table>
+          <!--  -->
+
+        </div>
+
+      <!-- Form 2 End -->
+
+<h2 style="margin-bottom: 0px; margin-top: 10px;"> All Records:</h2>
+<!--  Start SSJS -->
+      %%[
+      VAR @allPreferences, @q
+      set @StatusValue = AttributeValue("Status")
+      SET @StatusValue = "True"
+      SET @prefDERows = LookupRows("MCPM_PreferenceDE", "Status", @StatusValue)
+      SET @prefRowCount = rowcount(@prefDERows)
+      /*output(concat("Preference Row count: ", @prefRowCount))*/]%%<br>%%[
+
+      IF NOT EMPTY(@prefRowCount) THEN
+      ]%%
+
+      <table class="table-scroll small-first-col fixed_header" align='center' style=" text-align: center;">
+<thead>
+<th class="b"> Id</th>
+<th class="b">ListID</th>
+<th class="b">MID</th>
+<th class="b">Preference Name</th>
+<th class="b">Status</th>
+<th class="b">Description</th>
+<th class="b">Added Date</th>
+<th class="b">Edited Date</th>
+<th class="b">Action</th>
+</thead>
+<tbody>
+          %%[
+          FOR @i = 1 TO @prefRowCount DO
+          SET @prefRow = row(@prefDERows, @i)
+          SET @prefID = FIELD(@prefRow, "Id")
+          SET @prefName = FIELD(@prefRow, "Preference_Name")
+          SET @prefStatus = FIELD(@prefRow, "Status")
+          SET @prefAddDate = FIELD(@prefRow, "Added_Date")
+          SET @prefEditDate = FIELD(@prefRow, "Edit_Date")
+          SET @prefListId = FIELD(@prefRow, "ListId")
+          SET @prefMID = FIELD(@prefRow, "MID")
+           SET @prefDesc = FIELD(@prefRow, "Description")
+
+
+          VAR @pStatus
+          IF @prefStatus == "True" THEN
+          SET @pStatus = "checked"
+          ENDIF
+
+          ]%%
+<tr>
+  <!-- Id -->
+  <td class="id-cell">%%=v(@prefID)=%%</td>
+
+  <!-- ListID -->
+  <td class="b">%%=v(@prefListId)=%%</td>
+
+  <!-- MID -->
+  <td class="b">%%=v(@prefMID)=%%</td>
+
+  <!-- Preference Name -->
+  <td>
+    <span class="pref-name-label">%%=v(@prefName)=%%</span>
+    <input type="text" class="pref-name-input edit-input" value="%%=v(@prefName)=%%" />
+  </td>
+
+  <!-- Status -->
+  <td>
+    <span class="pref-status-label">%%=IIF(@prefStatus=="True","Active","Inactive")=%%</span>
+    <label class="switch">
+      <input type="checkbox" class="pref-status-input" %%=IIF(@prefStatus=="True","checked","")=%% disabled>
+      <span class="slider"></span>
+    </label>
+  </td>
+
+  <!-- Description -->
+  <td>
+    <span class="pref-desc-label">%%=v(@prefDesc)=%%</span>
+    <input type="text" class="pref-desc-input edit-input" value="%%=v(@prefDesc)=%%" />
+  </td>
+
+  <!-- Added Date -->
+  <td class="b">%%=v(@prefAddDate)=%%</td>
+
+  <!-- Edited Date -->
+  <td class="b">%%=v(@prefEditDate)=%%</td>
+
+  <!-- Action -->
+  <td>
+    <button type="button" class="edit-btn" onclick="EditFunc(this)">Edit</button>
+  </td>
+</tr>
+
+
+
+ </tbody>
+        %%[
+        NEXT @i
+        ENDIF
+        ]%%
+</table>
+  <!-- <input class="remove-btn3" id="refreshButton" type="submit" Name="myBtn2" value="Save To Data Extension"/> -->
+      <br>
+
+      <script>
+        function keyDown(e) {
+          var e = window.event || e;
+          var key = e.keyCode;
+          //space pressed
+          if (key == 32) { //space
+            e.preventDefault();
+          }
+
+        }
+
+      </script>
+      <!-- Form 1 End -->
+
+      <script runat="server">
+        Platform.Load("core", "1");
+        ///////////////////////////////
+      </script>
+      <!-- ====================== -->
+
+      <script>
+
+      document.getElementById("myform").addEventListener("submit", function(event) {
+  const isValid = validateForm();
+  const messageBox = document.getElementById("messageBox");
+
+  if (!isValid) {
+    event.preventDefault(); // only prevent submission on error
+    messageBox.innerHTML = "<span style='color: red;'> Error: Please correct the form.</span>";
+  }
+});
+
+        function showError(element_id, message) {
+          var element = document.getElementById(element_id);
+          var error_div = document.createElement('div');
+          error_div.id = element_id + '_error';
+          error_div.className = 'error';
+          error_div.innerHTML = message;
+          element.parentNode.insertBefore(error_div, element.nextSibling);
+
+        }
+        function removeElementsByClass(rootElement, className) {
+          var elements = rootElement.getElementsByClassName(className);
+          while (elements.length > 0) {
+            elements[0].parentNode.removeChild(elements[0]);
+
+          }
+        }
+        function removeErrorMessages() {
+          removeElementsByClass(document.getElementById('myform'), 'error');
+        }
+
+
+
+        function validateFirstName() {
+          var first_name = document.getElementById('myform_firstname').value;
+          if (!first_name || first_name.length < 3) {
+            showError("myform_firstname", "At least 3 characters");
+            return false;
+          }
+          return true;
+        }
+
+        ///edit functionality
+  function EditFunc(button) {
+  const row = button.closest("tr");
+  const isEditing = button.textContent === "Save";
+
+  const nameLabel = row.querySelector(".pref-name-label");
+  const statusLabel = row.querySelector(".pref-status-label");
+  const descLabel = row.querySelector(".pref-desc-label");
+
+  const nameInput = row.querySelector(".pref-name-input");
+ //  Write("NameInput: "+Stringify(nameInput)+"<br>");
+  const statusInput = row.querySelector(".pref-status-input");
+//    Write("statusInput: "+Stringify(statusInput)+"<br>");
+  const descInput = row.querySelector(".pref-desc-input");
+//    Write("descInput: "+Stringify(descInput)+"<br>");
+    
+
+  if (!isEditing) {
+    nameLabel.style.display = 'none';
+    statusLabel.style.display = 'none';
+    descLabel.style.display = 'none';
+
+    nameInput.style.display = 'inline-block';
+    descInput.style.display = 'inline-block';
+    statusInput.disabled = false;
+
+    button.textContent = 'Save';
+  } else {
+    const newName = nameInput.value.trim();
+   console.log('newName: ',newName);
+    const newStatus = statusInput.checked ? 'Active' : 'Inactive';
+   console.log('newStatus: ',newStatus);
+    const newDesc = descInput.value.trim();
+     console.log('newDesc: ',newDesc);
+
+
+    nameLabel.textContent = newName || 'N/A';
+    statusLabel.textContent = newStatus;
+    descLabel.textContent = newDesc || '';
+
+    nameLabel.style.display = 'inline-block';
+    statusLabel.style.display = 'inline-block';
+    descLabel.style.display = 'inline-block';
+
+    nameInput.style.display = 'none';
+    descInput.style.display = 'none';
+    statusInput.disabled = true;
+
+    button.textContent = 'Edit';
+    var editedData = {};
+    const prefId = row.querySelector('.id-cell').textContent.trim();
+    editedData[prefId] = { name: newName, status: newStatus, description: newDesc };
+    
+    //Platform.Response.Write('Edited DATa: '+Stringify(editedData)+"<br>");
+    console.log('Edited Data:', editedData);
+    
+    
+  }
+}
+
+
+ document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("tr").forEach(row => {
+      const statusLabel = row.querySelector(".pref-status-label");
+      const statusInput = row.querySelector(".pref-status-input");
+      if (statusLabel && statusInput) {
+        const isActive = statusLabel.textContent.trim().toLowerCase() === "active";
+        statusInput.checked = isActive;
+        statusInput.disabled = true; // show state but prevent change before edit
+      }
+    });
+  });
+
+
+      </script>
+    </div>
+    
+    
+    <!--  Edit button functionlaity -->
+      %%[
+
+        SET @PrefNameEdited = RequestParameter("editedPrefName")
+
+        ]%%
+
+    <p>Your Changed Preference name: <strong>%%=v(@PrefNameEdited)=%%</strong></p>
+      <br>
+      <br>
+     <!-- SSJS for edit functionality --> 
+    <script runat ="server">
+    
+    var editJSONData = platform.Function.ParseJSON(editedData);
+    //  var jsonData = Platform.Function.ParseJSON(fetchData);
+  Platform.Response.Write("####Edited JSON DATA: "+Stringify(editJSONData)+ "<br>");
+
+    
+    </script>
+    
+    <footer class="site-footer">
+  &copy; 2025 Icreon. All rights reserved.
+</footer>
+
+  </body>
+
+  </html>

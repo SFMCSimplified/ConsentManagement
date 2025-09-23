@@ -1,0 +1,102 @@
+<script runat="server">
+Platform.Load("core", "1.1.1");
+
+try {
+    var requestBody = Platform.Request.GetPostData();
+    var jsonData = Platform.Function.ParseJSON(requestBody);
+
+    if (jsonData && jsonData.subkey) {
+        var subKey = String(jsonData.subkey);
+        var deName = "MCPM-MS";
+        var unsubbedFromAll = false;
+        var deUpdated = false;
+
+        //  Unsubscribe from All Subscribers List if not already
+        try {
+            var sub = Subscriber.Retrieve({
+                Property: "SubscriberKey",
+                SimpleOperator: "equals",
+                Value: subKey
+            });
+
+            if (sub && sub.length > 0) {
+                if (sub[0].Status != "Unsubscribed") {
+                    Subscriber.Init(subKey).Unsubscribe();
+                    Write("Unsubscribed from All Subscribers List.<br>");
+                } else {
+                    Write("Already unsubscribed from All Subscribers List.<br>");
+                    unsubbedFromAll = true;
+                }
+            } else {
+                Write("Subscriber not found in All Subscribers List.<br>");
+                unsubbedFromAll = true;
+            }
+        } catch (e1) {
+            Write("Error unsubscribing from All Subscribers: " + Stringify(e1) + "<br>");
+        }
+
+        // Update DE to set all fields false
+        try {
+            var de = DataExtension.Init(deName);
+            var fields = de.Fields.Retrieve();
+
+            var rows = de.Rows.Retrieve({
+                Property: "Key",
+                SimpleOperator: "equals",
+                Value: subKey
+            });
+
+            if (rows && rows.length > 0) {
+                var updatePayload = {};
+                var allFalseAlready = true;
+
+                // Check if all non-key/non-email fields are already false
+                for (var i = 0; i < fields.length; i++) {
+                    var fieldName = fields[i].Name;
+                    var isKey = fields[i].IsPrimaryKey;
+
+                    if (!isKey && fieldName !== "EmailID") {
+                        var currentVal = rows[0][fieldName];
+                        if (currentVal !== false && currentVal !== "false") {
+                            allFalseAlready = false;
+                            updatePayload[fieldName] = false;
+                        }
+                    }
+                }
+
+                // Update if not already false
+                if (!allFalseAlready) {
+                    var updateResult = de.Rows.Update(
+                        updatePayload,
+                        ["Key"],
+                        [subKey]
+                    );
+                    Write("MCPM-MS DE updated successfully for " + subKey + "<br>");
+                    deUpdated = true;
+                } else {
+                    Write("All fields already false in MCPM-MS DE.<br>");
+                    deUpdated = true;
+                }
+            } else {
+                Write("No matching record found in MCPM-MS for Key: " + subKey + "<br>");
+            }
+        } catch (e2) {
+            Write("Error updating MCPM-MS DE: " + Stringify(e2) + "<br>");
+        }
+
+        // Final check and message
+        if (unsubbedFromAll && deUpdated) {
+            var obj = {
+                status: false,
+                message: "You've already unsubscribed from everything."
+            };
+            Write(Stringify(obj));
+        }
+
+    } else {
+        Write("Missing or invalid JSON body. Expected key: `subkey`<br>");
+    }
+} catch (e) {
+    Write("Fatal error: " + Stringify(e) + "<br>");
+}
+</script>

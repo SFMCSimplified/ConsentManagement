@@ -1,0 +1,44 @@
+<script runat="server">
+Platform.Load("core", "1");
+
+try {
+    var fetchData = Platform.Request.GetPostData();
+    var jsonData = Platform.Function.ParseJSON(fetchData);
+
+    var De = DataExtension.Init("MCPM-MS");
+
+    if (!jsonData || jsonData.length === 0) {
+        throw new Error("No JSON data received.");
+    }
+
+    for (var i = 0; i < jsonData.length; i++) {
+        var subscriberkey = jsonData[i].Key;
+        var pbnameArray = jsonData[i].pbname; // This should be an array
+        var email = jsonData[i].EmailAddress;
+
+        // Optional: Check if pbname is array
+
+        var fieldsToUpdate = {
+            "EmailID": email,
+            "Key": subscriberkey
+        };
+
+        // Set each pbname field to false
+        for (var j = 0; j < pbnameArray.length; j++) {
+            fieldsToUpdate[pbnameArray[j]] = false;
+        }
+
+        // Perform update
+        var updateResult = De.Rows.Update(
+            fieldsToUpdate,
+            ["Key"],
+            [subscriberkey]
+        );
+
+        Write("Updated record for Key: " + subscriberkey + " | Set fields: " + pbnameArray.join(", ") + " to false<br>");
+    }
+
+} catch (e) {
+    Write("<pre>Error: " + Stringify(e) + "</pre>");
+}
+</script>

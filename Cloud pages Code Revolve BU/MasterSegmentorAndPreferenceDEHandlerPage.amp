@@ -1,0 +1,261 @@
+<script runat="server">
+
+  Platform.Load("core", "1");
+  //////////
+
+  var fetchData = Platform.Request.GetPostData();
+  Platform.Response.Write("####FETCH DATA: "+ fetchData+"<br>");
+  var jsonData = Platform.Function.ParseJSON(fetchData);
+ // Platform.Response.Write("####JSON DATA: "+Stringify(jsonData)+ "<br>");
+
+
+  if(jsonData && jsonData.length > 0){
+
+    var accessToken;
+
+    for(var i = 0; i < jsonData.length; i++){
+
+      var listItem = jsonData[i];
+      var PBlistID =  listItem.ListId;
+      var PreferenceName = listItem.PrefName;
+      var desc = listItem.description;
+      var mid = listItem.mid;
+      var OldPrefernce = listItem.OldPrefName;
+      var statusUpdate = listItem.status;
+      var IdField = listItem.Idval;
+      var AddedDataVal = listItem.Added_Date;
+      var EditDateVal = listItem.EditDate;
+      var CleanedPreferenceValue = listItem.CleanedPrefName;
+
+      Platform.Response.Write("JSON Payload from SOAP Cloud Page"+"<br>");
+
+      Platform.Response.Write("Add/Update fields in Master Segmentor DE");
+
+      var de = DataExtension.Init("MCPM_PreferenceDE");
+
+      var row  = de.Rows.Lookup(
+        ["Preference_Name"],
+        [PreferenceName]
+      );
+
+      var preferenceFromDe = row[0].Preference_Name;
+      var addDate = row[0].Added_Date;
+      Platform.Response.Write("Preference_Name value from Field : "+Stringify(preferenceFromDe)+"<br>");
+      Platform.Response.Write(" Added Date value from Field : "+Stringify(addDate)+"<br>");
+
+      if(!AddedDataVal)
+      {
+        AddedDataVal = addDate;
+      }//if(!AddedDataVal )
+
+      var fetchedDe = DataExtension.Retrieve({
+        Property: "Name",
+        SimpleOperator: "equals",
+        Value: "MCPMMS"
+      });
+
+      if (!fetchedDe || fetchedDe.length === 0) {
+        throw new Error("Data Extension 'MCPMMS' not found.");
+      }
+
+      var Ms_De= DataExtension.Init(fetchedDe[0].CustomerKey);
+
+      if(!OldPrefernce)
+      {
+
+        ///Adding Fields
+        var fieldNames = [];
+        fieldNames.push(CleanedPreferenceValue);
+
+        try {
+          var newField = {
+            Name: fieldNames[0],
+            CustomerKey: GUID(),
+            FieldType: "Boolean",
+            DefaultValue: false
+          };
+          Ms_De.Fields.Add(newField);
+          Write("<br>Field added: " + fieldNames[0]+"<br>");
+        } catch (e) {
+          Write("<br>Field may already exist: " + fieldNames[0]+"<br>");
+        } // catch
+
+        var existingRows = Ms_De.Rows.Retrieve();
+
+        for (var j = 0; j < existingRows.length; j++) {
+          var email = existingRows[j].EmailID;
+          if (!email) continue;
+
+          var Fieldpayload = {};
+          for (var f = 0; f < fieldNames.length; f++) {
+            Fieldpayload[fieldNames[f]] = false;
+          }
+
+          var updateResult = Ms_De.Rows.Update(
+            Fieldpayload,
+            ["EmailID"],
+            [email]
+          );
+
+          //Write("<br>Updated record for: " + email + " => " + Stringify(updateResult));
+        }// for (var j = 0; j < existingRows.length; j++)
+
+      }else{
+
+        Write("Master Segmentor Fields Update Operation will perform"+"<br>");
+
+       if(OldPrefernce != CleanedPreferenceValue)
+       {
+        try{
+          var Newfield = {
+            "Name": CleanedPreferenceValue,
+            "DefaultValue": false,
+            "ObjectID": null
+          }
+
+          var fieldList = Ms_De.Fields.Retrieve();
+          // Write("FieldList: "+fieldList+"<br>");
+
+          for(var j in fieldList) {
+            // Write("Field Name:" +fieldList[j].Name);
+            // Write("Old field Name:" +OldPrefernce);
+
+          if(fieldList[j].Name == OldPrefernce){
+              Newfield.ObjectID = fieldList[j].ObjectID;
+            }
+          } // loop
+
+          if(Newfield.ObjectID!=NULL){
+            var attrs = {
+              CustomerKey: fetchedDe[0].CustomerKey,
+              Fields: [Newfield]
+            };
+            Write("Attributtes: "+Stringify(attrs));
+            var UpdateMsresult = de.Update(attrs);
+            Write("Field Updated Successfully: "+Stringify(UpdateMsresult)+"<br>");
+          } //if(field.ObjectID!=NULL)
+        }catch(e)
+        {
+          Write("Records are not Updated "+Stringify(error)+"<br>");
+        }// catch
+
+       }//else of (OldPrefernce != PreferenceName)
+      }//else of (!OldPrefernce)
+
+
+
+      ///Create/Update records in preference DE
+
+      Platform.Response.Write("Create/Update records in preference DE");
+
+      var customerKey = "5F911D18-CC8E-4F9F-8485-6AD81AEFD0C7"; //Preference DE
+
+      var CK = "DC4817C2-B28E-4C5E-B3C3-127006306F4E";  //configure DE
+
+      var ConfigDE = DataExtension.Init(CK);
+      var ConfigDERecords = ConfigDE.Rows.Retrieve();
+
+
+      if (!ConfigDERecords || ConfigDERecords.length === 0) {
+        throw new Error("Configuration DE is empty or not accessible");
+
+      }
+
+      var ConfigFirstRec = ConfigDERecords[0];
+
+      Platform.Response.Write("Configuration DE first Record: "+Stringify(ConfigFirstRec));
+      var clientId = ConfigFirstRec.ClientId;
+      var clientSecret = ConfigFirstRec.ClientSecret;
+      var authBaseUrl = ConfigFirstRec.AuthenticationBaseURI+'v2/token';
+
+      Platform.Response.Write("ClientID: "+Stringify(clientId)+"<br>");
+      Platform.Response.Write("clientSecret: "+Stringify(clientSecret)+"<br>");
+      Platform.Response.Write("authBaseUrl: "+Stringify(authBaseUrl)+"<br>");
+
+      var ConfigPayload = {
+        "grant_type": "client_credentials",
+        "client_id": clientId,
+        "client_secret": clientSecret,
+        "account_id": mid
+      }; // payloadx`
+
+      var contentType = "application/json";
+      var accessTokenResponse = HTTP.Post(authBaseUrl, contentType, Stringify(ConfigPayload));
+
+      if (accessTokenResponse.StatusCode == 200) {
+
+        var result = Platform.Function.ParseJSON(accessTokenResponse.Response[0]);
+        accessToken = result.access_token;
+        Platform.Response.Write("####Access Token: " + accessToken +"<br>");
+
+      } else {
+        Platform.Response.Write("####Error: " + accessTokenResponse.StatusCode + "<br>");
+        Platform.Response.Write(accessTokenResponse.Response[0]);
+      } // else of accesstoken
+
+      function getRandomNumber(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }//function getrandomnumber
+
+      var randomNumber = getRandomNumber(1, 500);
+
+      var evtDateTime = new Date().toLocaleString();
+      var actDate = Platform.Function.TreatAsContent("\%\%=FormatDate('" + evtDateTime + "','iso')=\%\%");
+
+      var restInstanceUrl = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.rest.marketingcloudapis.com/";
+
+
+      try {
+
+        var payload = [
+          {
+            "keys": {
+              "Id": IdField
+            },
+            "values": {
+
+              "Preference_Name": PreferenceName,
+              "Added_Date": AddedDataVal,
+              "Edit_Date": EditDateVal,
+              "ListId": PBlistID,
+              "MID": mid,
+              "Description":desc,
+              "Status": statusUpdate,
+              "TrimmedPreferences": CleanedPreferenceValue
+
+            }//value
+          }
+
+        ];
+
+        var endpoint = restInstanceUrl + "hub/v1/dataevents/key:" + customerKey + "/rowset";
+
+        var request = new Script.Util.HttpRequest(endpoint);
+        request.emptyContentHandling = 0;
+        request.retries = 2;
+        request.continueOnError = true;
+        request.setHeader("Authorization", "Bearer " + accessToken);
+        request.method = "POST";
+        request.contentType = "application/json";
+        request.encoding = "UTF-8";
+        request.postData = Stringify(payload);
+
+        var results = request.send();
+
+        var response = Platform.Function.ParseJSON(String(results.content));
+
+        Write("Response: "+Stringify(response)+"<br>");
+
+      } catch(error) {
+        Write(Stringify(error)+"<br>");
+      } //catch
+
+    }//forloop
+
+  }else{
+    Platform.Response.Write("####JSON Data is not fetched properly"+"<br>");
+
+  } // else of if(jsonData && jsonData.length > 0){
+
+
+</script>

@@ -1,0 +1,210 @@
+<script runat="server">
+Platform.Load("Core", "1");
+
+/*
+Abbreviations
+CRM -  Customer Relationship Management
+CSCT - Communication Subscription Channel Type
+DE - Data Extension
+
+For Creation
+This cloud page handler handle publication lists  creation from CRM and update publication lists Ids to CSCT object and also will add on the new attributes of the publication list names in Master Segmentor DE.
+
+For Updation
+On updation of CSCT record Master Segmentor Name field the publication List name will update as well the attributes of Master Segmentor DE would be rename as same name of publication list.
+
+*/
+
+try{
+        // fetching data from CRM and parse it to JSON data
+        var fetchData = Platform.Request.GetPostData();
+         Platform.Response.Write("FETCH DATA: "+ fetchData);
+        var jsonData = Platform.Function.ParseJSON(fetchData);
+        Platform.Response.Write("JSON DATA: "+Stringify(jsonData));
+        var api = new Script.Util.WSProxy();
+        var createPbList;
+        var ChanneltypeRecordId;
+
+         // getting the current publication list Id ,name and CSCT Record Id from CRM
+        if(jsonData && jsonData.length > 0){
+           Platform.Response.Write(" || Json.length:  "+Stringify(jsonData.length));
+           for(var i = 0; i < jsonData.length; i++){
+              var listItem = jsonData[i];
+              var pbListIdFromCRM = listItem.ID;
+              var pbListNameFromCRM = listItem.Name;
+                  ChanneltypeRecordId = listItem.recordId;
+
+             // If publication list Id from CRM is empty then We will create a Publication list otherwise we will Update the List name
+              if(pbListIdFromCRM === "" || pbListIdFromCRM  === undefined || pbListIdFromCRM == null ){
+                 Platform.Response.Write("Enter in If condition pbListIdFromCRM is blank");
+                 var newPbList = {
+                     ListName: pbListNameFromCRM,
+                     Type: "Public",
+                     ListClassification: "PublicationList",
+                     Description: "New preference list creation from CRM: " + pbListNameFromCRM
+                 };
+                 createPbList = api.createItem("List", newPbList);   // Publication list will be created
+                 Platform.Response.Write("PB list  Created: " + Stringify(createPbList));
+
+                //Storing List id and ListName in array
+                  if(createPbList){
+                     var newPbListId = createPbList.Results[0].NewID;
+                     var CreatedListName = createPbList.Results[0].Object.ListName;
+                     var newlyCreatedLists = [];
+                     newlyCreatedLists.push(ChanneltypeRecordId);
+                     newlyCreatedLists.push('CM_Publication_List_Id__c');
+                     newlyCreatedLists.push(newPbListId);
+                    Platform.Response.Write("CommSubscriptionChannelType array value: " + Stringify(newlyCreatedLists));
+
+                  // Run AmpScript to update salesforce CSCT object
+                    var updateSFObject = "";
+                    updateSFObject += "\%\%[ ";
+                    updateSFObject += "set @salesforceFields = UpdateSingleSalesforceObject('CommSubscriptionChannelType',";
+                    updateSFObject += "'" + newlyCreatedLists.join("','") + "'";
+                    updateSFObject += ") ";
+                    updateSFObject += "output(CONCAT(@salesforceFields)) ";
+                    updateSFObject += "]\%\%";
+                    Platform.Response.Write("update Salesforce object: " + Stringify(updateSFObject));
+                    var results = Platform.Function.TreatAsContent(updateSFObject);
+                    Platform.Response.Write("Result of Updated Object: "+Stringify(results));
+
+
+                    var customerKey = "3B1C1BBD-C632-489D-8157-C08C77AFF1FB";  //name of DE
+                      var de = DataExtension.Init(customerKey);
+
+
+                    Platform.Response.Write("pbListNameFromCRM for adding field attribute:  " +Stringify(pbListNameFromCRM));
+                    // field Configurations
+                    var newField   =  {
+                                        Name : pbListNameFromCRM,
+                                        CustomerKey : GUID(),
+                                        FieldType : "Boolean",
+                                        IsRequired: false,
+                                        DefaultValue: "false"
+
+                                    };
+
+                          var resultField = de.Fields.Add(newField);    // adding new fields to Master Segmentor DE
+                          Platform.Response.Write("Field added successfully: " + Stringify(resultField));
+
+                  }  //createPbList
+              }  // if pbListIdFromCRM === "" || pbListIdFromCRM  === undefined
+              else{
+
+                      // we will update publication list here
+
+                         var filter = {
+                            Property: "ID",
+                            SimpleOperator: "equals",
+                            Value: pbListIdFromCRM
+                             };
+
+                         var cols = ["ID", "ListName"];
+                         var retrievedPbList = api.retrieve("List", cols, filter); //Performing retrieval function to update lists
+
+                      if(retrievedPbList){
+
+                         var currentList = retrievedPbList.Results[0];
+                         var currentListId = currentList.ID;
+                         var currentListName = currentList.ListName;
+
+                        Platform.Response.Write("|| Retrieve Publication List Name: "+Stringify(currentListName));
+
+                     // We are checkin if retreived list id and CRM publicationList id are same and retreived list name  and CRM publicationList name are not same then we will update operation
+                        if(pbListIdFromCRM == currentListId && pbListNameFromCRM != currentListName) {
+                          var updateConfig = {
+                                        ID: currentListId,
+                                        ListName: pbListNameFromCRM,
+                                        Description: "This is my updated list"
+                                       };
+
+                          var updatedPbList = api.updateItem("List", updateConfig); //publication list name will be updated
+                        //  Platform.Response.Write(" || Updated PB LIST: "+Stringify(updatedPbList));
+                        //  var customerKey1 = "3B1C1BBD-C632-489D-8157-C08C77AFF1FB";
+                          var customerKey = "3B1C1BBD-C632-489D-8157-C08C77AFF1FB";
+
+                          var fieldFilter = {
+                                      LeftOperand: {
+                                           Property: "DataExtension.CustomerKey",
+                                           SimpleOperator: "equals",
+                                           Value: customerKey
+                                                   },
+                                            LogicalOperator: "AND",
+                                     RightOperand: {
+                                           Property: "Name",
+                                           SimpleOperator: "equals",
+                                           Value: currentListName
+                                         }
+                                       }; //field filter
+
+                          Platform.Response.Write("Customer Key: " + customerKey);
+                          Platform.Response.Write("currentListName " + currentListName);
+                          Platform.Response.Write("new list name " + pbListNameFromCRM);
+
+
+                        //  var retrievedFields = api.retrieve("DataExtensionField", ["ObjectID"], fieldFilter); // retrieving fields to update master segmentor DE fields
+                         // var fieldObjectId = retrievedFields.Results[0].ObjectID;  // fetching objectId of fields
+
+                         var retrieveField = api.retrieve("DataExtensionField", ["ObjectID", "Name", "DefaultValue"],fieldFilter);
+
+                           for (var f = 0; f < retrieveField.Results.length; f++) {
+                  Platform.Response.Write("Field from DE: " + retrieveField.Results[f].Name + " | DE CustomerKey: " + retrieveField.Results[f]["DataExtension.CustomerKey"]);
+                         }
+
+
+               /*         if (retrieveField.Results && retrieveField.Results.length > 0) {
+                            var field = retrieveField.Results[0];
+                            var updatePayload = {
+                                CustomerKey: customerKey,
+                                Fields: [{
+                                    ObjectID: field.ObjectID,
+                                    Name: pbListNameFromCRM,
+                                    DefaultValue: field.DefaultValue
+                                }]
+                            };
+
+                            var updateResult = api.updateItem("DataExtension", updatePayload);
+                            Platform.Response.Write("Field renamed in DE: " + Stringify(updateResult));
+                        }//if of retrieveField.Results && retrieveField.Results.length
+                          else {
+                            Platform.Response.Write("Field '" + currentListName + "' not found in DE.");
+                        }  // else of retrieveField.Results && retrieveField.Results.length
+                     */
+                        /* if(retrievedFields){
+                            if (fieldObjectId != null && fieldObjectId != undefined) {
+
+                                      var updateField = {
+                                                         ObjectID: fieldObjectId,
+                                                          Name: pbListNameFromCRM
+                                                        };
+
+                           var fieldUpdate = api.updateItem("DataExtension", {CustomerKey: customerKey1, Fields: [updateField]});  // update DE fields names
+                               Platform.Response.Write(" || fIELD UPDATE: "+Stringify(fieldUpdate));
+                            }//if fieldObjectId != null && fieldObjectId != undefined
+                            else{
+
+                                    Platform.Response.Write(" || fIELD not updated: "+Stringify(fieldUpdate));
+                            }// fields not updated
+
+
+                          }//retrievedFields
+                         */
+
+                        } //if - to update pblist
+                        else{
+
+                              Platform.Response.Write(" || List is not updated: "+Stringify(updatedPbList));
+                        }//else of pbList not updated
+                   }// retrievedPbList
+              } // else part of pbListIdFromCRM === "" || pbListIdFromCRM  === undefined
+
+        } //i loop
+        }else{
+                Platform.Response.Write("JSON Data is not fetched properly");
+        }// else of JSONdata
+   }catch(e){
+    Platform.Response.Write("Exception caught: " + e.message + "<br>");
+}
+
+
+</script>

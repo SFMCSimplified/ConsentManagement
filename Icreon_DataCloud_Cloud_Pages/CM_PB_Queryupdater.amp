@@ -1,0 +1,59 @@
+<script runat="server">
+Platform.Load('Core', '1');
+var api = new Script.Util.WSProxy();
+
+try {
+    // Step 0: Fetch raw POST data and parse it
+    var fetchData = Platform.Request.GetPostData();
+    //Platform.Response.Write("<strong>FETCH DATA:</strong><br>" + fetchData + "<br><br>");
+
+    var jsonData = Platform.Function.ParseJSON(fetchData);
+    //Platform.Response.Write("<strong>JSON DATA:</strong><br>" + Stringify(jsonData) + "<br><br>");
+
+    // Step 1: Extract QueryText from JSON
+    if (!jsonData || !jsonData.QueryText) {
+        throw new Error("Missing or empty 'QueryText' in POST data.");
+    }
+
+    var queryStr = jsonData.QueryText;
+
+    // Step 2: Set the QueryDefinition CustomerKey to update
+    var customerKey = "B790FD0A-4F48-4A56-AA8B-39504E0EFC06";
+
+    // Step 3: Retrieve the existing QueryDefinition
+    var retrieveResult = api.retrieve("QueryDefinition", ["ObjectID", "Name", "CategoryID"], {
+        Property: "CustomerKey",
+        SimpleOperator: "equals",
+        Value: customerKey
+    });
+
+    if (!retrieveResult || !retrieveResult.Results || retrieveResult.Results.length === 0) {
+        throw new Error("QueryDefinition with CustomerKey '" + customerKey + "' not found.");
+    }
+
+    var qdData = retrieveResult.Results[0];
+
+    // Step 4: Build update object
+    var queryDef = {
+        ObjectID: qdData.ObjectID,
+        Name: "Tyho sUpdated",
+        Description: "Updated via raw POST data",
+        CategoryID: qdData.CategoryID,
+        QueryText: queryStr,
+        TargetType: "DE",
+        TargetUpdateType: "Update",
+        DataExtensionTarget: {
+            CustomerKey: "3B1C1BBD-C632-489D-8157-C08C77AFF1FB",
+            Name: "CM-MasterSegmentor"
+        }
+    };
+
+    // Step 5: Update the QueryDefinition
+    var updateResult = api.updateItem("QueryDefinition", queryDef);
+
+    Platform.Response.Write(Stringify(updateResult));
+
+} catch (e) {
+    Platform.Response.Write("<strong>❌ Error:</strong><br>" + Stringify(e));
+}
+</script>

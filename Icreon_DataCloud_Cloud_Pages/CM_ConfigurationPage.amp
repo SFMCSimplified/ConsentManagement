@@ -1,0 +1,555 @@
+%%[
+VAR @submitted, @message, @hasErrors
+SET @submitted = RequestParameter("submitted")
+SET @hasErrors = "false"
+
+/* Define the input values */
+VAR @css_url, @font_url, @css_code_url, @website_url, @logo_url, @error_page_url
+VAR @jquery_url, @js_url, @pref_handler_url, @contact_handler_url
+VAR @sub_de_name, @channel_de_name
+
+/* Define error variables */
+VAR @css_url_error, @font_url_error, @css_code_url_error, @website_url_error, @logo_url_error, @error_page_url_error
+VAR @jquery_url_error, @js_url_error, @pref_handler_url_error, @contact_handler_url_error
+VAR @sub_de_name_error, @channel_de_name_error
+
+IF @submitted == "true" THEN
+  SET @css_url = RequestParameter("CSS_URL")
+  SET @font_url = RequestParameter("Font_URL")
+  SET @css_code_url = RequestParameter("CSS_CodeResource_URL")
+  SET @website_url = RequestParameter("Company_Website_URL")
+  SET @logo_url = RequestParameter("Company_LOGO_image_URL")
+/*  SET @error_page_url = RequestParameter("Error_Page_URL")*/
+  SET @jquery_url = RequestParameter("JQuery_CodeResource_URL")
+  SET @js_url = RequestParameter("JS_CodeResource_URL")
+  SET @pref_handler_url = RequestParameter("Preference_HandlerPage_URL")
+  SET @contact_handler_url = RequestParameter("Contact_Lead_HandlerPageURL")
+  SET @sub_de_name = RequestParameter("Synchronized_Communication_Subscription_DataExtension_Name")
+  SET @channel_de_name = RequestParameter("Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name")
+
+  /* URL Validation Function */
+  /* Validation for URLs */
+  IF EMPTY(@css_url) THEN
+    SET @css_url_error = "CSS URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@css_url, "http") != 1 THEN
+    SET @css_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+  IF EMPTY(@font_url) THEN
+    SET @font_url_error = "Font URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@font_url, "http") != 1 THEN
+    SET @font_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+  IF EMPTY(@css_code_url) THEN
+    SET @css_code_url_error = "CSS CodeResource URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@css_code_url, "http") != 1 THEN
+    SET @css_code_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+  IF EMPTY(@website_url) THEN
+    SET @website_url_error = "Company Website URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@website_url, "http") != 1 THEN
+    SET @website_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+  IF EMPTY(@logo_url) THEN
+    SET @logo_url_error = "Company LOGO image URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@logo_url, "http") != 1 THEN
+    SET @logo_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+ /* IF EMPTY(@error_page_url) THEN
+    SET @error_page_url_error = "Error Page URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@error_page_url, "http") != 1 THEN
+    SET @error_page_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF */
+
+  IF EMPTY(@jquery_url) THEN
+    SET @jquery_url_error = "JQuery CodeResource URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@jquery_url, "http") != 1 THEN
+    SET @jquery_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+  IF EMPTY(@js_url) THEN
+    SET @js_url_error = "JS CodeResource URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@js_url, "http") != 1 THEN
+    SET @js_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+  IF EMPTY(@pref_handler_url) THEN
+    SET @pref_handler_url_error = "Preference HandlerPage URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@pref_handler_url, "http") != 1 THEN
+    SET @pref_handler_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+  IF EMPTY(@contact_handler_url) THEN
+    SET @contact_handler_url_error = "Contact/Lead HandlerPage URL is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSEIF IndexOf(@contact_handler_url, "http") != 1 THEN
+    SET @contact_handler_url_error = "Please enter a valid URL starting with http:// or https://"
+    SET @hasErrors = "true"
+  ENDIF
+
+  /* Enhanced DE Name Validation - Allow text, numbers, spaces, and underscores */
+  IF EMPTY(@sub_de_name) THEN
+    SET @sub_de_name_error = "Synchronized Communication Subscription DataExtension Name is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSE
+    /* Check for invalid characters (anything other than letters, numbers, spaces, underscores) */
+    VAR @sub_de_cleaned
+    SET @sub_de_cleaned = Replace(Replace(Replace(@sub_de_name, " ", ""), "_", ""), RegExMatch(@sub_de_name, "[^a-zA-Z0-9 _]", 1), "")
+    IF Length(@sub_de_cleaned) != Length(Replace(Replace(@sub_de_name, " ", ""), "_", "")) THEN
+      SET @sub_de_name_error = "DataExtension Name can only contain letters, numbers, spaces, and underscores"
+      SET @hasErrors = "true"
+    ENDIF
+  ENDIF
+
+  IF EMPTY(@channel_de_name) THEN
+    SET @channel_de_name_error = "Synchronized Communication Subscription Channel Type DataExtension Name is required and cannot be null"
+    SET @hasErrors = "true"
+  ELSE
+    /* Check for invalid characters (anything other than letters, numbers, spaces, underscores) */
+    VAR @channel_de_cleaned
+    SET @channel_de_cleaned = Replace(Replace(Replace(@channel_de_name, " ", ""), "_", ""), RegExMatch(@channel_de_name, "[^a-zA-Z0-9 _]", 1), "")
+    IF Length(@channel_de_cleaned) != Length(Replace(Replace(@channel_de_name, " ", ""), "_", "")) THEN
+      SET @channel_de_name_error = "DataExtension Name can only contain letters, numbers, spaces, and underscores"
+      SET @hasErrors = "true"
+    ENDIF
+  ENDIF
+
+  /* If no validation errors, proceed with upsert operation */
+  IF @hasErrors == "false" THEN
+    /* Define Data Extension Name */
+    SET @de = "CM_SettingURLs"
+
+     /* Check if any records exist in the Data Extension */
+    VAR @checkRows, @recordCount
+    SET @checkRows = LookupRows(@de, "ID", "CSS_URL")
+    SET @recordCount = RowCount(@checkRows)
+
+    /* If no records exist, insert new records */
+    IF @recordCount == 0 THEN
+      /* Insert 12 individual records */
+      InsertDE(@de, "ID", "CSS_URL", "Label", "CSS URL", "Value", @css_url, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "Font_URL", "Label", "Font URL", "Value", @font_url, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "CSS_CodeResource_URL", "Label", "CSS CodeResource URL", "Value", @css_code_url, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "Company_Website_URL", "Label", "Company Website URL", "Value", @website_url, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "Company_LOGO_image_URL", "Label", "Company LOGO image URL", "Value", @logo_url, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "JQuery_CodeResource_URL", "Label", "JQuery CodeResource URL", "Value", @jquery_url, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "JS_CodeResource_URL", "Label", "JS CodeResource URL", "Value", @js_url, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "Preference_HandlerPage_URL", "Label", "Preference HandlerPage URL", "Value", @pref_handler_url, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "Contact_Lead_HandlerPageURL", "Label", "Contact/Lead HandlerPage URL", "Value", @contact_handler_url, "SubmittedDate", NOW())
+     /* InsertDE(@de, "ID", "Error_Page_URL", "Label", "Error Page URL", "Value", @error_page_url, "SubmittedDate", NOW()) */
+      InsertDE(@de, "ID", "Synchronized_Communication_Subscription_DataExtension_Name", "Label", "Synchronized Communication Subscription DataExtension Name", "Value", @sub_de_name, "SubmittedDate", NOW())
+      InsertDE(@de, "ID", "Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name", "Label", "Synchronized Communication Subscription Channel Type DataExtension Name", "Value", @channel_de_name, "SubmittedDate", NOW())
+
+      SET @message = "Configuration saved successfully! 12 records have been inserted."
+
+    ELSE
+      /* Records exist, so update them */
+      UpdateDE(@de, 1, "ID", "CSS_URL", "Value", @css_url, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "Font_URL", "Value", @font_url, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "CSS_CodeResource_URL", "Value", @css_code_url, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "Company_Website_URL", "Value", @website_url, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "Company_LOGO_image_URL", "Value", @logo_url, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "JQuery_CodeResource_URL", "Value", @jquery_url, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "JS_CodeResource_URL", "Value", @js_url, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "Preference_HandlerPage_URL", "Value", @pref_handler_url, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "Contact_Lead_HandlerPageURL", "Value", @contact_handler_url, "SubmittedDate", NOW())
+     /* UpdateDE(@de, 1, "ID", "Error_Page_URL", "Value", @error_page_url, "SubmittedDate", NOW())*/
+      UpdateDE(@de, 1, "ID", "Synchronized_Communication_Subscription_DataExtension_Name", "Value", @sub_de_name, "SubmittedDate", NOW())
+      UpdateDE(@de, 1, "ID", "Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name", "Value", @channel_de_name, "SubmittedDate", NOW())
+
+      SET @message = "Configuration updated successfully! 12 records have been updated."
+
+    ENDIF
+
+    /* Redirect to clear the form data and prevent message persistence */
+    Redirect(RequestParameter("PAGEURL"))
+
+  ENDIF
+
+ENDIF
+]%%
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICREON - Preference Center Configuration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 40px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .site-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .site-logo a {
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .site-logo img {
+            transition: opacity 0.3s ease;
+        }
+
+        .site-logo a:hover img {
+            opacity: 0.8;
+        }
+
+        .page-title {
+            font-size: 24px;
+            color: #4285f4;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .form-content {
+            padding: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            padding: 14px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+        }
+
+        input[type="text"].error {
+            border-color: #ea4335;
+            box-shadow: 0 0 0 3px rgba(234, 67, 53, 0.1);
+        }
+
+        .error-message {
+            color: #ea4335;
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(66, 133, 244, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid #c3e6cb;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .form-content {
+                padding: 30px 20px;
+            }
+
+            body {
+                padding: 10px;
+            }
+        }
+
+        .section-title {
+            color: #4285f4;
+            font-weight: 600;
+            font-size: 18px;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .validation-info {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #1565c0;
+        }
+
+        .validation-info strong {
+            color: #0d47a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="site-logo">
+            <a href="https://www.icreon.com/"><img src="https://image.s11.sfmc-content.com/lib/fe3211717164077b741174/m/1/1f232790-212d-4bc4-88bd-392efc40baf7.png" alt="Icreon" width="170" height="37"></a>
+        </div>
+        <div class="page-title">Consent Management</div>
+    </div>
+
+    <div class="container">
+        <div class="form-header">
+            <h1>Configuration Settings</h1>
+            <p>Configure your URL settings and Data Extension names for the preference center</p>
+        </div>
+
+        <div class="form-content">
+            %%[ IF NOT EMPTY(@message) THEN ]%%
+                <div class="success-message">%%=v(@message)=%%</div>
+            %%[ ENDIF ]%%
+
+            <form method="POST">
+                <div class="section-title">URL Configuration</div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="CSS_URL">CSS URL *</label>
+                        <input type="text" id="CSS_URL" name="CSS_URL" value="%%=v(@css_url)=%%" %%[ IF NOT EMPTY(@css_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@css_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@css_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Font_URL">Font URL *</label>
+                        <input type="text" id="Font_URL" name="Font_URL" value="%%=v(@font_url)=%%" %%[ IF NOT EMPTY(@font_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@font_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@font_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                    <div class="form-group">
+                        <label for="CSS_CodeResource_URL">CSS CodeResource URL *</label>
+                        <input type="text" id="CSS_CodeResource_URL" name="CSS_CodeResource_URL" value="%%=v(@css_code_url)=%%" %%[ IF NOT EMPTY(@css_code_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@css_code_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@css_code_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Company_Website_URL">Company Website URL *</label>
+                        <input type="text" id="Company_Website_URL" name="Company_Website_URL" value="%%=v(@website_url)=%%" %%[ IF NOT EMPTY(@website_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@website_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@website_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Company_LOGO_image_URL">Company LOGO Image URL *</label>
+                        <input type="text" id="Company_LOGO_image_URL" name="Company_LOGO_image_URL" value="%%=v(@logo_url)=%%" %%[ IF NOT EMPTY(@logo_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@logo_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@logo_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                 <!--  <div class="form-group">
+                        <label for="Error_Page_URL">Error Page URL *</label>
+                        <input type="text" id="Error_Page_URL" name="Error_Page_URL" value="%%=v(@error_page_url)=%%" %%[ IF NOT EMPTY(@error_page_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@error_page_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@error_page_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div> -->
+
+                    <div class="form-group">
+                        <label for="JQuery_CodeResource_URL">JQuery CodeResource URL *</label>
+                        <input type="text" id="JQuery_CodeResource_URL" name="JQuery_CodeResource_URL" value="%%=v(@jquery_url)=%%" %%[ IF NOT EMPTY(@jquery_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@jquery_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@jquery_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                    <div class="form-group">
+                        <label for="JS_CodeResource_URL">JS CodeResource URL *</label>
+                        <input type="text" id="JS_CodeResource_URL" name="JS_CodeResource_URL" value="%%=v(@js_url)=%%" %%[ IF NOT EMPTY(@js_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@js_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@js_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Preference_HandlerPage_URL">Preference HandlerPage URL *</label>
+                        <input type="text" id="Preference_HandlerPage_URL" name="Preference_HandlerPage_URL" value="%%=v(@pref_handler_url)=%%" %%[ IF NOT EMPTY(@pref_handler_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@pref_handler_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@pref_handler_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Contact_Lead_HandlerPageURL">Contact/Lead HandlerPage URL *</label>
+                        <input type="text" id="Contact_Lead_HandlerPageURL" name="Contact_Lead_HandlerPageURL" value="%%=v(@contact_handler_url)=%%" %%[ IF NOT EMPTY(@contact_handler_url_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@contact_handler_url_error) THEN ]%%
+                            <div class="error-message">%%=v(@contact_handler_url_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+                </div>
+
+                <div class="section-title">Data Extension Configuration</div>
+
+                <div class="validation-info">
+                    <strong>Note:</strong> DataExtension names can contain letters, numbers, spaces, and underscores only and also its mandatory to add a prefix 'ENT.' in DE Name.
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="Synchronized_Communication_Subscription_DataExtension_Name">Synchronized Communication Subscription DataExtension Name *</label>
+                        <input type="text" id="Synchronized_Communication_Subscription_DataExtension_Name" name="Synchronized_Communication_Subscription_DataExtension_Name" value="%%=v(@sub_de_name)=%%" %%[ IF NOT EMPTY(@sub_de_name_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@sub_de_name_error) THEN ]%%
+                            <div class="error-message">%%=v(@sub_de_name_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name">Synchronized Communication Subscription Channel Type DataExtension Name *</label>
+                        <input type="text" id="Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name" name="Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name" value="%%=v(@channel_de_name)=%%" %%[ IF NOT EMPTY(@channel_de_name_error) THEN ]%%class="error"%%[ ENDIF ]%%>
+                        %%[ IF NOT EMPTY(@channel_de_name_error) THEN ]%%
+                            <div class="error-message">%%=v(@channel_de_name_error)=%%</div>
+                        %%[ ENDIF ]%%
+                    </div>
+                </div>
+
+                <div class="submit-section">
+                    <input type="hidden" name="submitted" value="true">
+                    <button type="submit" class="submit-btn">Save Configuration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

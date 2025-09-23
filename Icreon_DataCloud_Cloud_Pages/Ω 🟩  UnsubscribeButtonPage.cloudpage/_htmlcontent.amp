@@ -1,0 +1,176 @@
+%%[
+VAR @cid, @rowsUpdated, @hasOptedOut, @alreadyUnsubscribed, @individualId, @contactRows, @individualRows
+
+SET @cid = RequestParameter('ContactID')
+SET @hasOptedOut = ''
+SET @rowsUpdated = 0
+SET @alreadyUnsubscribed = false
+SET @individualId = ''
+SET @conPrefix = "003"
+SET @leadPrefix = "00Q"
+SET @isContact  = IndexOf(@cid, @conPrefix)
+SET @isLead  = IndexOf(@cid, @leadPrefix)
+
+IF (@isContact > 0) THEN  
+  SET @objectType = "Contact"
+ELSEIF (@isLead > 0) THEN
+  SET @objectType = "Lead"
+ENDIF   
+
+IF NOT EMPTY(@cid) THEN
+/* Retrieve basic fields from Contact/Lead */
+  SET @crmRows = RetrieveSalesforceObjects(@objectType, "IndividualId", "Id", "=", @cid)
+  IF RowCount(@crmRows) > 0 THEN  
+    SET @row = Row(@crmRows, 1)
+    SET @individualId = Field(@row, "IndividualId")
+  ENDIF                            
+ENDIF        
+
+    IF NOT EMPTY(@individualId) THEN
+      /* Retrieve HasOptedOutSolicit from Individual */
+      SET @individualRows = RetrieveSalesforceObjects("Individual", "HasOptedOutSolicit", "Id", "=", @individualId)
+
+      IF RowCount(@individualRows) > 0 THEN
+        SET @hasOptedOut = Field(Row(@individualRows, 1), "HasOptedOutSolicit")
+
+        IF @hasOptedOut == "true" THEN
+          SET @alreadyUnsubscribed = true
+        ELSE
+          /* Update HasOptedOutSolicit to true on Individual */
+          SET @rowsUpdated = UpdateSingleSalesforceObject("Individual", @individualId, "HasOptedOutSolicit", "true")
+        ENDIF
+
+      ENDIF
+    ENDIF
+  ENDIF
+
+ENDIF
+]%%
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unsubscribe Confirmation</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f6f6f6;
+    }
+
+    .header {
+      background-color: #fff;
+      padding: 20px 40px;
+      border-bottom: 2px solid #eaeaea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header img {
+      height: 40px;
+    }
+
+    .header-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2a66ff;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 60px auto;
+      background-color: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.07);
+      text-align: center;
+    }
+
+    .icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+    }
+
+    .success .icon {
+      color: #2ecc71;
+    }
+
+    .failure .icon,
+    .already .icon {
+      color: #e67e22;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #2a66ff;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 14px;
+      color: #888;
+      margin-top: 40px;
+    }
+    .icon.gradient-green {
+      font-size: 48px;
+      font-weight: bold;
+      background: linear-gradient(45deg, #00c851, #007e33); /* Green gradient */
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">
+       <a href="https://www.icreon.com/"><img src="https://image.s11.sfmc-content.com/lib/fe3211717164077b741174/m/1/1f232790-212d-4bc4-88bd-392efc40baf7.png" alt="Icreon" width="170" height="37"></a>
+    </div>
+    <div class="header-title">Consent Management</div>
+  </div>
+
+  %%[ 
+    IF @alreadyUnsubscribed == true THEN 
+  ]%%
+    <div class="container already">
+      <div class="icon">⚠️</div>
+      <h1>You’ve Already Unsubscribed</h1>
+      <p>Our records indicate that you’ve already opted out of email communications. No action is needed.</p>
+    </div>
+  %%[ 
+    ELSEIF @rowsUpdated == 1 THEN 
+  ]%%
+    <div class="container success">
+      <div class="icon gradient-green">✔️</div>
+      <h1>You've Successfully Unsubscribed</h1>
+      <p>You will no longer receive email communications from us. If this was a mistake, you can always resubscribe from your preferences page.</p>
+    </div>
+
+  %%[ 
+    ELSE 
+  ]%%
+    <div class="container failure">
+      <div class="icon">❌</div>
+      <h1>Unsubscribe Failed</h1>
+      <p>We couldn't process your unsubscribe request. Please try again or contact support.</p>
+    </div>
+  %%[ ENDIF ]%%
+
+  <div class="footer">
+    &copy; %%=Format(Now(), "yyyy")=%% ICREON. All rights reserved.
+  </div>
+
+</body>
+</html>

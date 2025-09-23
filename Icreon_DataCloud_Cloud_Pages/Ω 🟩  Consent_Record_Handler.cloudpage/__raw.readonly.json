@@ -1,0 +1,73 @@
+{
+  "id": 218014,
+  "customerKey": "21fdb427-7532-433f-93fc-1132a16be275",
+  "objectID": "4a7e798d-e17e-48b9-a0e3-494783872cd9",
+  "contentType": "text/html",
+  "assetType": {
+    "id": 205,
+    "name": "webpage",
+    "displayName": "Web Page"
+  },
+  "version": 1,
+  "name": "Consent_Record_Handler",
+  "owner": {
+    "id": 714376578,
+    "email": "aastha.thapa@icreon.com",
+    "name": "mcpcloud",
+    "userId": "714376578"
+  },
+  "createdDate": "2025-04-22T03:13:05.17-06:00",
+  "createdBy": {
+    "id": 714376578,
+    "email": "aastha.thapa@icreon.com",
+    "name": "mcpcloud",
+    "userId": "714376578"
+  },
+  "modifiedDate": "2025-05-19T23:43:24.737-06:00",
+  "modifiedBy": {
+    "id": 714376578,
+    "email": "aastha.thapa@icreon.com",
+    "name": "mcpcloud",
+    "userId": "714376578"
+  },
+  "enterpriseId": 110007204,
+  "memberId": 514036154,
+  "status": {
+    "id": 1,
+    "name": "Draft"
+  },
+  "thumbnail": {
+    "thumbnailUrl": "/v1/assets/218014/thumbnail"
+  },
+  "category": {
+    "id": 128043,
+    "name": "Content Builder",
+    "parentId": 0
+  },
+  "meta": {
+    "globalStyles": {
+      "isLocked": false,
+      "body": {
+        "max-width": "1280px"
+      }
+    }
+  },
+  "views": {
+    "html": {
+      "thumbnail": {},
+      "content": "<script runat =\"server\">\n\n  /* \n  Abbreviations: \nCSC - Communication Subscription Consent \nCRM - Customer Relationship Management\n\nDescription: In this cloud page we are creating or updating CSC records from CRM to publication list with their respective statuses.\nOn Creation: \nWhen new records are inserted in CRM  then it inserts the record in publication list with the status values from CRM active as active and \"unsubscribed\" for the unsubscribed status.\nOn Update: \nWhen a record is updated  in CRM  with status as \"Active\"/Unsubscribed it updates the publication lists record with rspective statuses.\n*/\n  Platform.Load(\"Core\", \"1\");\n\n  try{\n       \n// var fetchData = '[{\"Status\":\"Unsubscribed\",\"ListName\":\"CM_NewsChannel\",\"EmailAddress\":\"contact21@gmail.com\",\"ContactId\":\"003NS00000focSHYAY\"}]'; \n\n    var fetchData = Platform.Request.GetPostData();   // fetching data from CRM \n    var jsonData =  Platform.Function.ParseJSON(fetchData);\n    Platform.Response.Write(\"JSON DATA: \"+ Stringify(jsonData)+\"<br>\");\n    Platform.Response.Write(\"JSON Data length: \"+ Stringify(jsonData.length)+\"<br>\");\n     var api = new Script.Util.WSProxy();\n\n    if(jsonData && jsonData.length > 0){\n\n      for(var i = 0; i < jsonData.length; i++){\n       // containing CRM data into different variables accordingly\n        var listNameFromCRM = jsonData[i].ListName;\n        Platform.Response.Write('listNameFromCRM: '+Stringify(listNameFromCRM));\n        var subscriberKeyFromCRM = jsonData[i].ContactId;\n        var statusFromCRM =  jsonData[i].Status;\n        var emailAddressFromCRM = jsonData[i].EmailAddress;\n\n        var cols = [\"ListName\", \"ID\"];\n\n        var filter = {\n          Property: \"ListName\",\n          SimpleOperator: \"equals\",\n          Value: listNameFromCRM\n        };\n\n        //Publication list Retrieved to add records in it\n        var listRetrieved = api.retrieve(\"List\", cols, filter);\n        Platform.Response.Write(\"List Retrieved: \"+Stringify(listRetrieved)+\"<br>\");\n        \n       //If list is available then it will add/Update records in that publication list\n       if(listRetrieved){\n            \n          var currentList = listRetrieved.Results[0];\n          var currentListId = currentList.ID;   \n          var currentListName = currentList.ListName;\n\n          Platform.Response.Write(\"currentListName: \"+Stringify(currentListName)+ \"<br>\");\n          Platform.Response.Write(\"currentListId: \"+Stringify(currentListId)+ \"<br>\");\n \n          // preparing records to be insert or update in publication list\n          var config = {\n            SubscriberKey: subscriberKeyFromCRM,\n            EmailAddress: emailAddressFromCRM,\n            Lists: [\n              {\n                ID: currentListId,              //insert records in this list ID\n                Status: statusFromCRM          \n              }\n            ]\n            };\n\n          var options = {\n            SaveOptions: [\n              {\n                PropertyName: '*',\n                SaveAction: 'UpdateAdd' // This should add or update the record\n              }\n            ]\n          }; // options\n\n         // will create or update records in PB LIST\n          var updatedSub = api.updateItem(\"Subscriber\", config, options);\n          Platform.Response.Write(\"Updated (or Added) Subscriber in PB list: \" + Stringify(updatedSub) + \"<br>\");\n\n        }//if - listRetrieved\n        else{           \n          Platform.Response.Write(\" Publication List is not Retrieved\");           \n            }//else - listRetrieved                   \n           \n      }//for loop           \n    }// if jsondata\n    else{  \n      Platform.Response.Write(\"JSON Data is not fetched properly\");  \n    }//else jsondata part   \n\n  }catch(e){\n    Platform.Response.Write(\"Exception caught: \" + e.message + \"<br>\");\n  }//catch\n</script>",
+      "meta": {},
+      "slots": {
+        "col1": {
+          "design": "<p style=\"font-family:arial;color:#ccc;font-size:11px;text-align:center;vertical-align:middle;font-weight:bold;padding:10px;margin:0;border:#ccc dashed 1px;\">Drop blocks or content here</p>",
+          "modelVersion": 2
+        }
+      },
+      "modelVersion": 2
+    }
+  },
+  "availableViews": [
+    "html"
+  ],
+  "modelVersion": 2
+}

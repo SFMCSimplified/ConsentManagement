@@ -1,0 +1,97 @@
+<script runat ="server">
+
+  /* 
+  Abbreviations: 
+CSC - Communication Subscription Consent 
+CRM - Customer Relationship Management
+
+Description: In this cloud page we are creating or updating CSC records from CRM to publication list with their respective statuses.
+On Creation: 
+When new records are inserted in CRM  then it inserts the record in publication list with the status values from CRM active as active and "unsubscribed" for the unsubscribed status.
+On Update: 
+When a record is updated  in CRM  with status as "Active"/Unsubscribed it updates the publication lists record with rspective statuses.
+*/
+  Platform.Load("Core", "1");
+
+  try{
+       
+// var fetchData = '[{"Status":"Unsubscribed","ListName":"CM_NewsChannel","EmailAddress":"contact21@gmail.com","ContactId":"003NS00000focSHYAY"}]'; 
+
+    var fetchData = Platform.Request.GetPostData();   // fetching data from CRM 
+    var jsonData =  Platform.Function.ParseJSON(fetchData);
+    Platform.Response.Write("JSON DATA: "+ Stringify(jsonData)+"<br>");
+    Platform.Response.Write("JSON Data length: "+ Stringify(jsonData.length)+"<br>");
+     var api = new Script.Util.WSProxy();
+
+    if(jsonData && jsonData.length > 0){
+
+      for(var i = 0; i < jsonData.length; i++){
+       // containing CRM data into different variables accordingly
+        var listNameFromCRM = jsonData[i].ListName;
+        Platform.Response.Write('listNameFromCRM: '+Stringify(listNameFromCRM));
+        var subscriberKeyFromCRM = jsonData[i].ContactId;
+        var statusFromCRM =  jsonData[i].Status;
+        var emailAddressFromCRM = jsonData[i].EmailAddress;
+
+        var cols = ["ListName", "ID"];
+
+        var filter = {
+          Property: "ListName",
+          SimpleOperator: "equals",
+          Value: listNameFromCRM
+        };
+
+        //Publication list Retrieved to add records in it
+        var listRetrieved = api.retrieve("List", cols, filter);
+        Platform.Response.Write("List Retrieved: "+Stringify(listRetrieved)+"<br>");
+        
+       //If list is available then it will add/Update records in that publication list
+       if(listRetrieved){
+            
+          var currentList = listRetrieved.Results[0];
+          var currentListId = currentList.ID;   
+          var currentListName = currentList.ListName;
+
+          Platform.Response.Write("currentListName: "+Stringify(currentListName)+ "<br>");
+          Platform.Response.Write("currentListId: "+Stringify(currentListId)+ "<br>");
+ 
+          // preparing records to be insert or update in publication list
+          var config = {
+            SubscriberKey: subscriberKeyFromCRM,
+            EmailAddress: emailAddressFromCRM,
+            Lists: [
+              {
+                ID: currentListId,              //insert records in this list ID
+                Status: statusFromCRM          
+              }
+            ]
+            };
+
+          var options = {
+            SaveOptions: [
+              {
+                PropertyName: '*',
+                SaveAction: 'UpdateAdd' // This should add or update the record
+              }
+            ]
+          }; // options
+
+         // will create or update records in PB LIST
+          var updatedSub = api.updateItem("Subscriber", config, options);
+          Platform.Response.Write("Updated (or Added) Subscriber in PB list: " + Stringify(updatedSub) + "<br>");
+
+        }//if - listRetrieved
+        else{           
+          Platform.Response.Write(" Publication List is not Retrieved");           
+            }//else - listRetrieved                   
+           
+      }//for loop           
+    }// if jsondata
+    else{  
+      Platform.Response.Write("JSON Data is not fetched properly");  
+    }//else jsondata part   
+
+  }catch(e){
+    Platform.Response.Write("Exception caught: " + e.message + "<br>");
+  }//catch
+</script>

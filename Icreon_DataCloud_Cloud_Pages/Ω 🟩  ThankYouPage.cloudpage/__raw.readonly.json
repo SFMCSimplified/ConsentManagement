@@ -1,0 +1,73 @@
+{
+  "id": 223628,
+  "customerKey": "9d33b1b9-275d-4d6d-9902-39d855f7aee1",
+  "objectID": "36454ecb-4c03-4784-b069-44f5d74d1fb4",
+  "contentType": "text/html",
+  "assetType": {
+    "id": 205,
+    "name": "webpage",
+    "displayName": "Web Page"
+  },
+  "version": 1,
+  "name": "ThankYouPage",
+  "owner": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "createdDate": "2025-06-12T04:39:40.98-06:00",
+  "createdBy": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "modifiedDate": "2025-06-17T06:54:04.303-06:00",
+  "modifiedBy": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "enterpriseId": 110007204,
+  "memberId": 514036154,
+  "status": {
+    "id": 1,
+    "name": "Draft"
+  },
+  "thumbnail": {
+    "thumbnailUrl": "/v1/assets/223628/thumbnail"
+  },
+  "category": {
+    "id": 128043,
+    "name": "Content Builder",
+    "parentId": 0
+  },
+  "meta": {
+    "globalStyles": {
+      "isLocked": false,
+      "body": {
+        "max-width": "1280px"
+      }
+    }
+  },
+  "views": {
+    "html": {
+      "thumbnail": {},
+      "content": "%%[\n    SET @rows = LookupRows(\"CM_SettingURLs\", \"Active\", \"True\")\n    SET @rowCount = RowCount(@rows)\n\n    FOR @i = 1 TO @rowCount DO\n        SET @row = Row(@rows, @i)\n        SET @id = Field(@row, \"ID\")\n        SET @value = Field(@row, \"Value\")\n        \n        IF @id == \"Company_Website_URL\" THEN\n            SET @Company_Website_URL = @value\n        ELSEIF @id == \"Company_LOGO_image_URL\" THEN\n            SET @Company_LOGO_image_URL = @value\n        ENDIF\n    NEXT\n    \n    /* Proceed to fetch dynamic editable Title Page Name */\nSET @rowsPageName = RetrieveSalesforceObjects(\n  \"CM_CloudPageTitleName__c\",        \n  \"Cloud_Page_Name__c\",  \n  \"CM_Is_Active__c\", \"=\", \"True\"\n)\n\nSET @pageName = \"\"\nIF RowCount(@rowsPageName) > 0 THEN\n  SET @firstPage = Row(@rowsPageName, 1)\n  SET @pageName = Field(@firstPage, \"Cloud_Page_Name__c\")\nELSE\n  SET @pageName = \"Consent Management\"\nENDIF\n]%%\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Data Deletion Request - Preference Center</title>\n    <script src=\"https://cdn.tailwindcss.com\"></script>\n    <style>\n        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');\n        \n        * {\n            font-family: 'Inter', sans-serif;\n        }\n        \n        .floating-animation {\n            animation: float 3s ease-in-out infinite;\n        }\n        \n        @keyframes float {\n            0%, 100% { transform: translateY(0px); }\n            50% { transform: translateY(-5px); }\n        }\n        \n        .pulse-ring {\n            animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;\n        }\n        \n        @keyframes pulse-ring {\n            0% {\n                transform: scale(0.8);\n                opacity: 1;\n            }\n            100% {\n                transform: scale(1.8);\n                opacity: 0;\n            }\n        }\n        \n        .fade-in-up {\n            animation: fadeInUp 0.8s ease-out forwards;\n            opacity: 0;\n            transform: translateY(20px);\n        }\n        \n        .fade-in-up-delayed {\n            animation: fadeInUp 0.8s ease-out 0.3s forwards;\n            opacity: 0;\n            transform: translateY(20px);\n        }\n        \n        @keyframes fadeInUp {\n            to {\n                opacity: 1;\n                transform: translateY(0);\n            }\n        }\n        \n        .interactive-card {\n            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);\n        }\n        \n        .interactive-card:hover {\n            transform: translateY(-2px);\n            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);\n        }\n\n        /* Header styles to match the design */\n        .header-border {\n            border-top: 4px solid #3B82F6;\n        }\n    </style>\n</head>\n<body class=\"bg-gradient-to-br from-gray-50 to-green-50 min-h-screen\">\n    <!-- Header Section -->\n    <header class=\"relative z-10 bg-white header-border\">\n        <div class=\"container mx-auto px-6 py-6\">\n            <div class=\"flex items-center justify-between\">\n                <div class=\"site-logo\">\n                    <a href=\"%%=v(@Company_Website_URL)=%%\">\n                        <img src=\"%%=v(@Company_LOGO_image_URL)=%%\" alt=\"Icreon\" class=\"h-10\">\n                    </a>\n                </div>\n                <div class=\"text-right\">\n                    <h1 class=\"text-2xl font-semibold text-blue-600\">%%=v(@pageName)=%%</h1>\n                </div>\n            </div>\n        </div>\n    </header>\n\n    <!-- Main Content -->\n    <main class=\"relative z-10 flex items-center justify-center min-h-[calc(100vh-200px)] px-6 py-8\">\n        <div class=\"max-w-2xl mx-auto text-center\">\n            <!-- Animated Icon Section - Smaller -->\n            <div class=\"relative mb-6\">\n                <!-- Pulse rings - smaller -->\n                <div class=\"absolute inset-0 flex items-center justify-center\">\n                    <div class=\"w-20 h-20 rounded-full bg-green-200 pulse-ring\"></div>\n                </div>\n                <div class=\"absolute inset-0 flex items-center justify-center\">\n                    <div class=\"w-20 h-20 rounded-full bg-green-300 pulse-ring\" style=\"animation-delay: 1s;\"></div>\n                </div>\n                \n                <!-- Main icon container - smaller -->\n                <div class=\"relative z-10 flex items-center justify-center\">\n                    <div class=\"w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg floating-animation\">\n                        <!-- Dustbin with checkmark overlay for successful deletion -->\n                        <div class=\"relative\">\n                            <svg class=\"w-8 h-8 text-white\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">\n                                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16\"></path>\n                            </svg>\n                            <!-- Success checkmark overlay -->\n                            <div class=\"absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-white\">\n                                <svg class=\"w-3 h-3 text-white\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">\n                                    <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\" d=\"M5 13l4 4L19 7\"></path>\n                                </svg>\n                            </div>\n                        </div>\n                    </div>\n                </div>\n            </div>\n\n            <!-- Content Card - More compact -->\n            <div class=\"interactive-card bg-white rounded-xl shadow-lg p-6 md:p-8 backdrop-blur-lg bg-opacity-95\">\n                <h2 class=\"text-xl md:text-2xl font-bold text-gray-800 mb-3 fade-in-up\">\n                    Data Deletion Request Confirmed\n                </h2>\n                \n                <div class=\"w-16 h-1 bg-gradient-to-r from-green-400 to-green-600 mx-auto mb-4 rounded-full fade-in-up-delayed\"></div>\n                \n                <div class=\"text-left space-y-3 mb-4 fade-in-up-delayed\">\n                    <p class=\"text-base text-gray-700 leading-relaxed\">\n                        <strong>Thank you for your request.</strong> We have received your data deletion request and are processing it immediately according to our privacy policy and applicable data protection regulations.\n                    </p>\n                    \n                    <div class=\"bg-green-50 border-l-4 border-green-400 p-3 rounded-r-lg\">\n                        <h3 class=\"font-semibold text-green-800 mb-2 text-sm\">What happens next:</h3>\n                        <ul class=\"text-green-700 space-y-1 text-sm\">\n                            <li class=\"flex items-start\">\n                                <span class=\"text-green-500 mr-2 mt-1 text-xs\">•</span>\n                                <span class=\"text-xs\">Your personal data is being permanently deleted from our Marketing Cloud systems immediately</span>\n                            </li>\n                            <li class=\"flex items-start\">\n                                <span class=\"text-green-500 mr-2 mt-1 text-xs\">•</span>\n                                <span class=\"text-xs\">All data in our CRM database will be permanently removed within the next few minutes</span>\n                            </li>\n                            <li class=\"flex items-start\">\n                                <span class=\"text-green-500 mr-2 mt-1 text-xs\">•</span>\n                                <span class=\"text-xs\">Once deleted, your data cannot be recovered or restored - this action is irreversible</span>\n                            </li>\n                        </ul>\n                    </div>\n                    \n                    <div class=\"bg-blue-50 border-l-4 border-blue-400 p-3 rounded-r-lg\">\n                        <p class=\"text-blue-800 text-xs\">\n                            <strong>Important:</strong> This is an immediate and permanent deletion. Your data is being removed from all our marketing and customer management systems and cannot be retrieved once the process is complete.\n                        </p>\n                    </div>\n                </div>\n            </div>\n        </div>\n    </main>\n\n    <script>\n        // Simple click effect\n        document.addEventListener('click', function(e) {\n            const ripple = document.createElement('div');\n            ripple.className = 'fixed pointer-events-none z-50';\n            ripple.style.left = (e.clientX - 10) + 'px';\n            ripple.style.top = (e.clientY - 10) + 'px';\n            ripple.style.width = '20px';\n            ripple.style.height = '20px';\n            ripple.style.borderRadius = '50%';\n            ripple.style.background = 'rgba(34, 197, 94, 0.3)';\n            ripple.style.transform = 'scale(0)';\n            ripple.style.animation = 'ripple 0.6s ease-out';\n            \n            document.body.appendChild(ripple);\n            setTimeout(() => document.body.removeChild(ripple), 600);\n        });\n\n        // Add ripple animation\n        const style = document.createElement('style');\n        style.textContent = `\n            @keyframes ripple {\n                to {\n                    transform: scale(4);\n                    opacity: 0;\n                }\n            }\n        `;\n        document.head.appendChild(style);\n    </script>\n</body>\n</html>",
+      "meta": {},
+      "slots": {
+        "col1": {
+          "design": "<p style=\"font-family:arial;color:#ccc;font-size:11px;text-align:center;vertical-align:middle;font-weight:bold;padding:10px;margin:0;border:#ccc dashed 1px;\">Drop blocks or content here</p>",
+          "modelVersion": 2
+        }
+      },
+      "modelVersion": 2
+    }
+  },
+  "availableViews": [
+    "html"
+  ],
+  "modelVersion": 2
+}

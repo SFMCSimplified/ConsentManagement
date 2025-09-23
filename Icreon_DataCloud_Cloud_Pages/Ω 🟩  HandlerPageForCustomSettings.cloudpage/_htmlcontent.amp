@@ -1,0 +1,87 @@
+<script runat="server">
+Platform.Load("Core", "1");
+
+Platform.Response.SetResponseHeader("Content-Type", "application/json");
+Platform.Response.SetResponseHeader("Access-Control-Allow-Origin", "*");
+
+var response = {
+    result: "",
+    message: ""
+};
+
+try {
+    var jsonPost = Platform.Request.GetPostData();
+    var json = Platform.Function.ParseJSON(jsonPost);
+    var mode = json.mode;
+
+    if (mode === "updateAll") {
+        var recordId = json.contactId;
+        var objectType = json.objectType;
+        var updates = json.updates;
+
+        if (!recordId || !updates || typeof updates !== "object" || !objectType) {
+            throw new Error("Missing or invalid 'contactId', 'objectType', or 'updates'.");
+        }
+
+        if (objectType !== "Contact" && objectType !== "Lead") {
+            throw new Error("Unsupported object type: " + objectType);
+        }
+
+        // Start AMPscript
+        var ampScript = "\%\%[\n";
+        ampScript += "VAR @updateResult\n";
+
+        var keyList = [];
+
+        for (var key in updates) {
+            if (updates.hasOwnProperty(key)) {
+                var value = updates[key];
+
+                // Only include fields with non-empty values
+                if (value !== null && value !== "") {
+                    keyList.push(key);
+
+                    // Escape single quotes
+                    if (typeof value === "string") {
+                        value = value.replace(/'/g, "''");
+                    }
+
+                    ampScript += "VAR @" + key + "\n";
+                    ampScript += "SET @" + key + " = '" + value + "'\n";
+                }
+            }
+        }
+
+        // Build the update function call
+        ampScript += "SET @updateResult = UpdateSingleSalesforceObject('" + objectType + "', '" + recordId + "'";
+        for (var i = 0; i < keyList.length; i++) {
+            ampScript += ", '" + keyList[i] + "', @" + keyList[i];
+        }
+        ampScript += ")\n";
+        ampScript += "Output(Concat(@updateResult))\n";
+        ampScript += "]\%\%";
+
+        var execResult = Platform.Function.TreatAsContent(ampScript);
+
+        if (execResult && String(execResult) !== "0") {
+            response.result = "success";
+            response.message = objectType + " updated successfully.";
+            response.updatedFields = updates;
+        } else {
+            response.result = "error";
+            response.message = "Failed to update " + objectType + ". AMPscript returned: " + execResult;
+        }
+
+    } else {
+        response.result = "error";
+        response.message = "Invalid or missing mode.";
+    }
+
+} catch (e) {
+    response.result = "error";
+    response.message = "Exception: " + String(e.message);
+}
+
+Platform.Response.Write(Stringify(response));
+</script>
+

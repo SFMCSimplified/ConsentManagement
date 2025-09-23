@@ -1,0 +1,75 @@
+{
+  "id": 222637,
+  "customerKey": "9596f35d-cd48-4abd-9f61-17dbc8ccdb1f",
+  "objectID": "7c9c8faf-c72f-42c0-859d-73697bee390a",
+  "contentType": "text/html",
+  "assetType": {
+    "id": 205,
+    "name": "webpage",
+    "displayName": "Web Page"
+  },
+  "version": 1,
+  "name": "CMErrorPage",
+  "owner": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "createdDate": "2025-06-03T23:59:54.127-06:00",
+  "createdBy": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "modifiedDate": "2025-06-17T06:54:48.357-06:00",
+  "modifiedBy": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "enterpriseId": 110007204,
+  "memberId": 514036154,
+  "status": {
+    "id": 1,
+    "name": "Draft"
+  },
+  "thumbnail": {
+    "thumbnailUrl": "/v1/assets/222637/thumbnail"
+  },
+  "category": {
+    "id": 128043,
+    "name": "Content Builder",
+    "parentId": 0
+  },
+  "meta": {
+    "globalStyles": {
+      "isLocked": false,
+      "body": {
+        "max-width": "1280px"
+      }
+    }
+  },
+  "views": {
+    "html": {
+      "thumbnail": {},
+      "content": "%%[\n    SET @rows = LookupRows(\"CM_SettingURLs\", \"Active\", \"True\")\n    SET @rowCount = RowCount(@rows)\n\n    FOR @i = 1 TO @rowCount DO\n        SET @row = Row(@rows, @i)\n        SET @id = Field(@row, \"ID\")\n        SET @value = Field(@row, \"Value\")\n        \n        IF @id == \"Company_Website_URL\" THEN\n            SET @Company_Website_URL = @value\n        ELSEIF @id == \"Company_LOGO_image_URL\" THEN\n            SET @Company_LOGO_image_URL = @value\n        ENDIF\n    NEXT\n    \n    /* Proceed to fetch dynamic editable Title Page Name */\nSET @rowsPageName = RetrieveSalesforceObjects(\n  \"CM_CloudPageTitleName__c\",        \n  \"Cloud_Page_Name__c\",  \n  \"CM_Is_Active__c\", \"=\", \"True\"\n)\n\nSET @pageName = \"\"\nIF RowCount(@rowsPageName) > 0 THEN\n  SET @firstPage = Row(@rowsPageName, 1)\n  SET @pageName = Field(@firstPage, \"Cloud_Page_Name__c\")\nELSE\n  SET @pageName = \"Consent Management\"\nENDIF\n]%%\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>No Active Subscriber - Preference Center</title>\n    <script src=\"https://cdn.tailwindcss.com\"></script>\n    <style>\n        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');\n        \n        * {\n            font-family: 'Inter', sans-serif;\n        }\n        \n        .floating-animation {\n            animation: float 3s ease-in-out infinite;\n        }\n        \n        @keyframes float {\n            0%, 100% { transform: translateY(0px); }\n            50% { transform: translateY(-5px); }\n        }\n        \n        .pulse-ring {\n            animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;\n        }\n        \n        @keyframes pulse-ring {\n            0% {\n                transform: scale(0.8);\n                opacity: 1;\n            }\n            100% {\n                transform: scale(1.8);\n                opacity: 0;\n            }\n        }\n        \n        .fade-in-up {\n            animation: fadeInUp 0.8s ease-out forwards;\n            opacity: 0;\n            transform: translateY(20px);\n        }\n        \n        .fade-in-up-delayed {\n            animation: fadeInUp 0.8s ease-out 0.3s forwards;\n            opacity: 0;\n            transform: translateY(20px);\n        }\n        \n        @keyframes fadeInUp {\n            to {\n                opacity: 1;\n                transform: translateY(0);\n            }\n        }\n        \n        .interactive-card {\n            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);\n        }\n        \n        .interactive-card:hover {\n            transform: translateY(-2px);\n            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);\n        }\n\n        /* Header styles to match the design */\n        .header-border {\n            border-top: 4px solid #3B82F6;\n        }\n    </style>\n</head>\n<body class=\"bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen\">\n    <!-- Header Section -->\n    <header class=\"relative z-10 bg-white header-border\">\n        <div class=\"container mx-auto px-6 py-6\">\n            <div class=\"flex items-center justify-between\">\n                <div class=\"site-logo\">\n                    <a href=\"%%=v(@Company_Website_URL)=%%\">\n                        <img src=\"%%=v(@Company_LOGO_image_URL)=%%\" alt=\"Icreon\" class=\"h-10\">\n                    </a>\n                </div>\n                <div class=\"text-right\">\n                    <h1 class=\"text-2xl font-semibold text-blue-600\">%%=v(@pageName)=%%</h1>\n                </div>\n            </div>\n        </div>\n    </header>\n\n    <!-- Main Content -->\n    <main class=\"relative z-10 flex items-center justify-center min-h-[calc(100vh-200px)] px-6 py-8\">\n        <div class=\"max-w-lg mx-auto text-center\">\n            <!-- Animated Icon Section - Smaller and cleaner -->\n            <div class=\"relative mb-6\">\n                <!-- Pulse rings - smaller -->\n                <div class=\"absolute inset-0 flex items-center justify-center\">\n                    <div class=\"w-20 h-20 rounded-full bg-red-200 pulse-ring\"></div>\n                </div>\n                <div class=\"absolute inset-0 flex items-center justify-center\">\n                    <div class=\"w-20 h-20 rounded-full bg-red-300 pulse-ring\" style=\"animation-delay: 1s;\"></div>\n                </div>\n                \n                <!-- Main icon container - smaller -->\n                <div class=\"relative z-10 flex items-center justify-center\">\n                    <div class=\"w-20 h-20 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center shadow-lg floating-animation\">\n                        <!-- Human with cross icon -->\n                        <div class=\"relative\">\n                            <!-- Human figure -->\n                            <svg class=\"w-8 h-8 text-white\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">\n                                <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z\"></path>\n                            </svg>\n                            <!-- Small cross overlay -->\n                            <div class=\"absolute -top-1 -right-1 w-5 h-5 bg-white rounded-full flex items-center justify-center\">\n                                <svg class=\"w-3 h-3 text-red-500\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">\n                                    <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\" d=\"M6 18L18 6M6 6l12 12\"></path>\n                                </svg>\n                            </div>\n                        </div>\n                    </div>\n                </div>\n            </div>\n\n            <!-- Content Card - More compact -->\n            <div class=\"interactive-card bg-white rounded-xl shadow-lg p-6 md:p-8 backdrop-blur-lg bg-opacity-95\">\n                <h2 class=\"text-xl md:text-2xl font-bold text-gray-800 mb-3 fade-in-up\">\n                    No Active Subscriber Found\n                </h2>\n                \n                <div class=\"w-16 h-1 bg-gradient-to-r from-red-400 to-red-600 mx-auto mb-4 rounded-full fade-in-up-delayed\"></div>\n                \n                <p class=\"text-base text-gray-600 mb-4 leading-relaxed fade-in-up-delayed\">\n                    We couldn't retrieve your subscription details. Please contact our customer service for help.\n                </p>\n            </div>\n        </div>\n    </main>\n\n    <script>\n        // Simple click effect without particles\n        document.addEventListener('click', function(e) {\n            // Optional: Add a simple ripple effect on click\n            const ripple = document.createElement('div');\n            ripple.className = 'fixed pointer-events-none z-50';\n            ripple.style.left = (e.clientX - 10) + 'px';\n            ripple.style.top = (e.clientY - 10) + 'px';\n            ripple.style.width = '20px';\n            ripple.style.height = '20px';\n            ripple.style.borderRadius = '50%';\n            ripple.style.background = 'rgba(59, 130, 246, 0.3)';\n            ripple.style.transform = 'scale(0)';\n            ripple.style.animation = 'ripple 0.6s ease-out';\n            \n            document.body.appendChild(ripple);\n            setTimeout(() => document.body.removeChild(ripple), 600);\n        });\n\n        // Add ripple animation\n        const style = document.createElement('style');\n        style.textContent = `\n            @keyframes ripple {\n                to {\n                    transform: scale(4);\n                    opacity: 0;\n                }\n            }\n        `;\n        document.head.appendChild(style);\n    </script>\n</body>\n</html>",
+      "meta": {},
+      "slots": {
+        "col1": {
+          "design": "<p style=\"font-family:arial;color:#ccc;font-size:11px;text-align:center;vertical-align:middle;font-weight:bold;padding:10px;margin:0;border:#ccc dashed 1px;\">Drop blocks or content here</p>",
+          "maxBlocks": 0,
+          "allowedBlocks": [],
+          "modelVersion": 2
+        }
+      },
+      "modelVersion": 2
+    }
+  },
+  "availableViews": [
+    "html"
+  ],
+  "modelVersion": 2
+}

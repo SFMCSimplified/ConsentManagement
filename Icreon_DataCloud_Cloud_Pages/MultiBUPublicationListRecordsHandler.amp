@@ -1,0 +1,49 @@
+<script runat="server">
+Platform.Load("Core", "1.1.1");
+
+// Step 1: Get POST data
+
+/*var rawPayload = '[{"Status":"Active","MID":"110007204","ListName":"cm_preference","EmailAddress":"pref@gmail.com","ContactId":"003NS00000focSMBNB"},{"Status":"Active","MID":"514036154","ListName":"Business","EmailAddress":"icreonbusiness@gmail.com","ContactId":"003NS00000focSMNGS"}]'; */
+
+
+// Step 1: Get POST data
+var rawPayload = Platform.Request.GetPostData();
+var records = Platform.Function.ParseJSON(rawPayload);
+
+// Step 2: Define MID-to-URL mapping
+var urlMap = {
+    "514036154": "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/cbdgpiihjct",
+    "514036371": "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/zwxobx3o3fy"
+};
+
+// Step 3: Set default URL if MID not found
+var defaultUrl = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/cbdgpiihjct";
+
+// Step 4: Group records by MID
+var groupedRecords = {};
+for (var i = 0; i < records.length; i++) {
+    var record = records[i];
+    var mid = record.MID || "default";
+
+    if (!groupedRecords[mid]) {
+        groupedRecords[mid] = [];
+    }
+    groupedRecords[mid].push(record);
+}
+
+// Step 5: Send grouped records to respective URLs
+for (var midKey in groupedRecords) {
+    var payload = Platform.Function.Stringify(groupedRecords[midKey]);
+    var targetUrl = urlMap[midKey] || defaultUrl;
+
+    try {
+        var postResult = HTTP.Post(targetUrl, "application/json", payload);
+        Write("<br>POST to " + targetUrl + " | Status: " + postResult.StatusCode);
+        Write("<br>Response: " + postResult.Response);
+    } catch (e) {
+        Write("<br>Error posting to " + targetUrl + ": " + String(e));
+    }
+}
+</script>
+
+

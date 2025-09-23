@@ -1,0 +1,113 @@
+<script runat="server">
+
+ Platform.Load("core","1");
+
+/*
+abbreviations: 
+CSC - Communication Subscription Consent 
+CRM - Customer Relationship Management
+DE  - Data Extension
+Description: In this cloud page we are creating or updating CSC records from CRM to Master Segmentor DE.
+Master Segmentor DE  contains consent records  with multiple pfreferences as fields names which is of boolean type.  
+
+On Creation: 
+When new records are inserted in DE it inserts the status values from CRM active as true in  preference fields and "unsubscribed" as false in fields.
+ 
+On Update: 
+When a record is updated  in CRM it updates the DE preference field  value as true/false with status value from CRM. 
+*/
+
+/* var fetchData = '[{"Status":"Active","ListName":"cm_preference_4","EmailAddress":"contact154@gmail.com","ContactId":"003NS00000h8AbnYAE"},{"Status":"Active","ListName":"cm_preference_4","EmailAddress":"contact1@gmail.com","ContactId":"003NS00000h7jm2YAA"}]';*/
+  
+  
+  var fetchData = Platform.Request.GetPostData();  // fetching data from CRM 
+ var jsonData =  Platform.Function.ParseJSON(fetchData);
+ var groupedContacts = {}; // Object to hold contacts and their aggregated preferences
+
+   Platform.Response.Write("Array length: "+Stringify(jsonData.length)+"<br>");
+
+  // 1.loop over the JSON data and store it in a groupedContacts object with different contactIds as properties and their values are stored as record values
+  //example: groupedContacts: {"00QNS00000UHV2v2AH":{"ContactId":"00QNS00000UHV2v2AH","Email":"leademail2@gmail.com","cm_preference_5":"False"}}
+  
+  for (var i = 0; i < jsonData.length; i++) {
+ 
+    // containing CRM data into different variables accordingly
+   var item = jsonData[i];
+   var contactId = item.ContactId;
+   var listName = item.ListName;
+   var status = item.Status;
+   var emailId = item.EmailAddress;
+    
+    // converting status "Active" as "True " and "Unsubscribed" as "false" to add in DE records 
+    var statusval;
+    
+    if(status == "Active")
+    {
+      statusval = "True";
+    }
+    else{
+      statusval = "False";
+    }// else status = Active
+ 
+    if(!groupedContacts[contactId]) {
+      groupedContacts[contactId] = { "ContactId": contactId, "Email": emailId};    
+    }
+      groupedContacts[contactId][listName] = statusval; 
+   }// for loop of jsondata
+  
+
+   Platform.Response.Write("groupedContacts: "+Stringify(groupedContacts)+"<br>");
+   
+  var customerKey = "ENT.CM-MasterSegmentor";  
+  var de = DataExtension.Init(customerKey);
+ 
+  // 2. Iterate through grouped contacts, check DE, and add if not exists
+    for (var cId in groupedContacts) {
+    if (groupedContacts.hasOwnProperty(cId)) {
+      
+      Platform.Response.Write("hasOwnProperty: " +Stringify(groupedContacts.hasOwnProperty(cId))+"<br>");    
+      var contactDataForDE = groupedContacts[cId]; // This object contains ContactId and all its preferences as key-value pairs   
+      Platform.Response.Write("contactDataForDE: " +Stringify(contactDataForDE)+"<br>");
+      var conId = contactDataForDE.ContactId;
+      Platform.Response.Write("conId: " +Stringify(conId)+"<br>");      
+       try {         
+          var row  = de.Rows.Lookup(
+           ["ContactId"], 
+           [conId]
+          );
+       
+        var contactIdValFromDE = row[0].ContactId;         
+        Platform.Response.Write(" ConatctId value from Field : "+Stringify(contactIdValFromDE)+"<br>");
+        Platform.Response.Write(" lookup length : "+row.length+"<br>");
+        
+        //Check if the contactId exists in the DE  or not                     
+        // If contactId do not exist then we will create records in DE with respective statuses in fields
+       if (contactIdValFromDE == null ||contactIdValFromDE == undefined || contactIdValFromDE =='') {        
+          Platform.Response.Write("Create DE Reocords for contactID" +Stringify(contactIdValFromDE)+ "<br>");
+         var addStatus = de.Rows.Add(contactDataForDE);      //inserting records in DE
+
+         if (addStatus > 0) { 
+            Write("Successfully added ContactId: " + contactDataForDE.ContactId + " to DE " + ".<br>");
+          } else {
+            Write("Failed to add ContactId: " + contactDataForDE.ContactId + " to DE " +  ". Error/Status: " + addStatus + ".<br>");
+          }// else  - addStatus
+
+        }// if contactIdValFromDE == null
+       else {
+          // ContactId already exists then we will update the records
+          Write("ContactDataForDE in update section: " + Stringify(contactDataForDE)+ "  this data is need to update" + ".<br>");
+          var updateResult = de.Rows.Update(
+            contactDataForDE,  //update the data in it by matching contactId
+            ["ContactId"],
+            [contactDataForDE.ContactId]
+          ); // Assuming ContactId is the lookup key
+
+          Write("Updated ContactId: " + contactDataForDE.ContactId + ". Result: " + updateResult + "<br>");                 
+        }// else contactIdValFromDE == null || contactIdValFromDE == undefined 
+      } catch (e) {
+        Write("Error processing ContactId: " + contactDataForDE.ContactId + ". Details: " + Stringify(e) + "<br>");
+      } //catch 
+    } // if - groupedContacts.hasOwnProperty(cId)
+  }  //for loop of groupedContacts
+</script>
+ 

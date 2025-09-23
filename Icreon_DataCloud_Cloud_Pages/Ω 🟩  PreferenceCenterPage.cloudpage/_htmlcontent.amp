@@ -1,0 +1,1632 @@
+%%[
+    SET @rows = LookupRows("CM_SettingURLs", "Active", "True")
+    SET @rowCount = RowCount(@rows)
+
+    FOR @i = 1 TO @rowCount DO
+        SET @row = Row(@rows, @i)
+        SET @id = Field(@row, "ID")
+        SET @value = Field(@row, "Value")
+
+        IF @id == "CSS_URL" THEN
+            SET @CSS_URL = @value
+        ELSEIF @id == "Font_URL" THEN
+            SET @Font_URL = @value
+        ELSEIF @id == "CSS_CodeResource_URL" THEN
+            SET @CSS_CodeResource_URL = @value
+        ELSEIF @id == "Company_Website_URL" THEN
+            SET @Company_Website_URL = @value
+        ELSEIF @id == "Company_LOGO_image_URL" THEN
+            SET @Company_LOGO_image_URL = @value
+        ELSEIF @id == "JQuery_CodeResource_URL" THEN
+            SET @JQuery_CodeResource_URL = @value
+        ELSEIF @id == "JS_CodeResource_URL" THEN
+            SET @JS_CodeResource_URL = @value
+        ELSEIF @id == "Preference_HandlerPage_URL" THEN
+            SET @Preference_HandlerPage_URL = @value
+        ELSEIF @id == "Contact_Lead_HandlerPageURL" THEN
+            SET @Contact_Lead_HandlerPageURL = @value
+        ELSEIF @id == "Synchronized_Communication_Subscription_DataExtension_Name" THEN
+            SET @Synchronized_Communication_Subscription_DataExtension_Name = @value
+        ELSEIF @id == "Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name" THEN
+            SET @Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name = @value
+        ENDIF
+    NEXT
+]%%
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Preference Center Management | University of Massachusetts Amherst</title>
+
+    <!-- Cornell.edu Typography -->
+    <link rel="stylesheet" href="%%=v(@CSS_URL)=%%"> 
+
+    <!-- Icon Fonts -->
+    <link rel="stylesheet" href=" %%=v(@Font_URL)=%%">
+
+    <!-- Project Stylesheet -->
+    <link rel="stylesheet" href="%%=v(@CSS_CodeResource_URL)=%%">
+
+    <style>
+      /* General resets */
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        font-family: 'freight-sans-pro', sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9f9;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+      }
+
+      td {
+        text-align: left;
+        background-color: #fff;
+      }
+      .Grey {
+        background-color: #E3E3E3;
+      }
+
+      .td-color {
+        color: #396AFB;
+      }
+
+      /* Flex layout */
+      .flex-container {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        background-color: #f1f1f1;
+        gap: 10px;
+      }
+
+      .flex-container > div {
+        background-color: black;
+        color: white;
+        text-align: center;
+        line-height: 70px;
+        font-size: 20px;
+        flex-grow: 1;
+      }
+
+      .tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .tab-button {
+        width: 100%;
+        background-color: #396AFB;
+        color: white;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 100em;
+        padding: 10px 20px;
+        transition: background-color 0.3s ease;
+        white-space: nowrap;
+        text-align: center;
+      }
+
+      .tab-button:hover {
+        background-color: #1a46cd;
+      }
+
+      .tab-content {
+        display: none;
+        margin-top: 20px;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+   /* taskbar-style tab */
+      .ui-modal {
+    border: none;
+    border-radius: 8px;
+    max-width: 600px;
+    width: 90%;
+    padding: 0;
+    overflow: hidden;
+}
+
+.dialog-toolbar {
+    width: 100%;
+    background-color: #396AFB;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.dialog-toolbar h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.dialog-close {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+.modal-body {
+    overflow-y: auto;
+  padding: 10px 20px;
+  flex-grow: 1;
+}
+ 
+      /* Modal */
+ .modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+      
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 900px;
+  max-height: 95vh;
+  overflow: hidden; 
+}
+      dialog.advanced-modal::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+dialog#advanced-options-modal:not([open]) {
+  display: none;
+}
+
+#advanced-options-modal {
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  width: 90vw;
+  max-width: 750px;
+  height: 90vh;
+  max-height: 450px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.advanced-modal {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  align-items: stretch;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+  outline: 0;
+  height: fit-content;
+  min-width: 300px;
+  min-height: 155px;
+  overflow-x: hidden;
+  overflow-y: auto; 
+}
+.dialog-actions {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 0.5rem;
+  z-index: 2;
+  text-align: right;
+}
+.dialog-content {
+    flex: 1;
+  overflow-y: auto;
+ 
+  padding: 1rem;
+}
+
+      .close-button {
+          position: absolute;
+          top: 15px;
+          right: 10px;
+          display: block;
+          background-repeat: no-repeat;
+          background-position: center;
+          width: 28px;
+          height: 28px;
+          padding: 0;
+          border-radius: 0.25em;
+        }
+        .close-button:hover,
+          dialog.ui-modal button.dialog-close:hover {
+          background-color: #e04444;
+        }
+
+      /* .blur-background {
+        filter: blur(5px);
+        pointer-events: none;
+        transition: filter 0.3s ease-in-out;
+      } */
+
+      .ui-modal,
+      .dialog-content {
+        pointer-events: auto;
+      }
+
+      /* Buttons & Layout */
+      .button-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .footer-button-row.extra-options {
+        display: flex;
+        flex-direction: row; /* Force row layout */
+        justify-content: space-between; /* Push left and right content apart */
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap; /* Optional: allow wrapping on small screens */
+      }
+      .footer-button-row.extra-options .button-actions,
+      .footer-button-row.extra-options .advance {
+        display: flex;
+        align-items: center;
+      }
+      .button-actions,
+      .advance {
+        display: flex;
+        align-items: center; /* Vertically align text and buttons */
+      }
+      .right-button {
+        margin-left: auto; /* Push it to the far right */
+        display: flex;
+        align-items: center;
+      }
+
+      .advance {
+        display: flex;
+        align-items: flex-start;
+        padding: 10px 0;
+        width: auto;
+      }
+
+      .button-advance,
+      .tab-button {
+        border-radius: 100em;
+        background-color: #396AFB;
+        color: white;
+        padding: 10px 35px;
+        border: none;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+      .button-advance:hover,
+      .tab-button:hover {
+        background-color: #1a46cd;
+      }
+      .button-advance:active,
+      .button-advance:focus {
+        background-color: #1a46cd !important;
+        color: #fff !important;
+        box-shadow: none;
+        outline: none;
+      }
+      .button-unsubscribe-all {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+        border: none;
+        background-color: #FF5C5C;
+        color: white;
+        border-radius: 100em;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      .button-unsubscribe-all:hover {
+        background-color: #e04444;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .footer-button-row {
+          flex-wrap: wrap;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .button-unsubscribe-all {
+          font-size: 0.9rem;
+          padding: 0.4rem 0.9rem;
+          width: auto;
+          margin-inline-end: 120px;
+        }
+
+        .tab-button {
+          width: 100%;
+        }
+      }
+      @media (max-width: 768px) {
+        .footer-button-row.extra-options {
+          flex-direction: row; /* Ensure buttons stay in row on mobile */
+          /*    gap: 0.5rem; */ /* Reduce the gap on mobile */
+          margin-left: 5px;
+        }
+
+        .tab-button,
+        .button-advance {
+          font-size: 0.9rem; /* Smaller font on mobile */
+          padding: 8px 16px;  /* Adjust padding on mobile */
+        }
+        .button-advance {
+          padding: 8px 28px;  /* Adjust padding on mobile */
+        }
+      }
+      @media (min-width: 768px) {
+        .flex-container {
+          flex-direction: row;
+        }
+
+        .flex-container > div {
+          font-size: 25px;
+        }
+
+        .button-actions {
+          flex-direction: row;
+          justify-content: flex-end;
+        }
+
+        .tab-button,
+        .button-unsubscribe-all {
+          width: auto;
+          min-width: 120px;
+          padding: 10px 20px;
+        }
+
+        .tabs {
+          flex-direction: row;
+        }
+      }
+      #loading-spinner {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+      #loading-spinnerAD {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+
+      .spinner {
+        border: 6px solid #f3f3f3;
+        border-top: 6px solid #0070d2;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      .success-message {
+        font-weight: bold;
+        padding: 0.5em;
+      }
+         .containersm {
+              max-width: 500px;
+              margin: 20px auto;
+              font-family: Arial, sans-serif;
+              text-align: left; /* ensures children align left */
+          }
+
+          .text-containersm {
+              position: relative;
+              line-height: 1.5;
+              transition: max-height 0.3s ease;
+          }
+
+          .truncatedsm {
+              overflow: hidden;
+              max-height: 1.5em; /* Height of 1 line */
+          }
+
+          .expandedsm {
+              max-height: none;
+          }
+
+          .toggle-buttonsm {
+              color: #2563eb;
+              background-color: white !important;
+              border: none;
+              font-size: 14px;
+              cursor: pointer;
+              font-weight: 500;
+              display: none; /* default hidden */
+              margin-top: 4px;
+              display: block; /* block ensures it takes the full line */
+              text-align: left; /* align text inside button to left */
+              padding-left: 0; /* optional - remove any left padding */
+          }
+
+
+        .toggle-buttonsm:hover {
+            /*color: #1e40af;*/
+            text-decoration: underline; 
+            background-color: white !important;
+          
+        }
+       .containersmj {
+          max-width: 500px;
+          margin: 20px auto;
+          font-family: Arial, sans-serif;
+      }
+
+      .text-containersmj {
+          position: relative;
+          line-height: 1.5;
+          transition: max-height 0.3s ease;
+      }
+
+      .truncatedsmj {
+          overflow: hidden;
+          max-height: 1.5em; /* Height of 1 line */
+      }
+
+      .expandedsmj {
+          max-height: none;
+      }
+
+      .toggle-buttonsmj {
+          color: #2563eb;
+          background-color: #f7f7f7 !important;
+          border: none;
+          font-size: 14px;
+          cursor: pointer;
+          font-weight: 500;
+          display: none; /* hidden initially */
+          margin-top: 4px;
+
+          /* Ensure left alignment */
+          display: block;
+          text-align: left;
+          padding-left: 0;
+      }
+
+      .toggle-buttonsmj:hover {
+          text-decoration: underline;
+          background-color: #f7f7f7 !important;
+      }
+      
+      .field-container {
+   // display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    gap: 8px;
+  }
+
+  .field-label {
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .field-value {
+    padding: 2px 4px;
+    transition: all 0.2s ease;
+    border-radius: 4px;
+  }
+
+  .field-value[contenteditable="true"] {
+    outline: none;
+    border: 1px solid #007bff;
+    background-color: #f0f8ff;
+    box-shadow: 0 0 2px rgba(0, 123, 255, 0.5);
+  }
+
+  .edit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: black;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 4px;
+  cursor: pointer;
+}
+    </style>
+
+  </head>
+  <body>
+  <div id="loading-spinner" style="display: none; z-index:5000">
+      <div class="spinner"></div>
+    </div>
+%%[
+VAR @subscriberKey, @subRows, @subRowCount, @i, @commSubId,@individualId,@objectType,@firstname,@lastname,@email,@consentRecordId,@pubList
+VAR @channelRows, @channelRowCount, @j, @channelTypeId, @channelTypeName, @isChannelActive
+VAR @consentRows, @consentRowCount, @k, @consentStatus
+VAR @errorFlag, @conPrefix, @leadPrefix, @isContact, @isLead, @row
+VAR @commSubName, @consentRow, @isImplied, @crmConsentRows, @crmConsentRow, @liveConsentStatus
+VAR @isSubscribed, @isUnsubscribed, @lockUnsub, @autoSub
+
+SET @pubListid = "12151"
+SET @subscriberKey = "003fK00000BpBeKQAV"
+
+/*SET @pubListid = RequestParameter('PubListID')*/
+IF NOT EMPTY(@pubListid) THEN
+SET @pubList = FormatNumber(@pubListid,"D","en_US")
+ENDIF
+/*SET @subscriberKey = RequestParameter('ContactID')*/
+SET @emailECT = "0eFfK0000001aavUAA"
+SET @errorFlag = "false"
+SET @conPrefix = "003"
+SET @leadPrefix = "00Q"
+SET @isContact  = IndexOf(@subscriberKey, @conPrefix)
+SET @isLead  = IndexOf(@subscriberKey, @leadPrefix)
+
+/* Proceed to fetch dynamic editable Title Page Name */
+SET @rowsPageName = RetrieveSalesforceObjects(
+  "CM_CloudPageTitleName__c",        
+  "Cloud_Page_Name__c",  
+  "CM_Is_Active__c", "=", "True"
+)
+
+SET @pageName = ""
+IF RowCount(@rowsPageName) > 0 THEN
+  SET @firstPage = Row(@rowsPageName, 1)
+  SET @pageName = Field(@firstPage, "Cloud_Page_Name__c")
+ELSE
+  SET @pageName = "Consent Management"
+ENDIF
+
+/*Output(Concat("subscriber key",@subscriberKey))
+Check if subscriberKey is null or empty */
+IF EMPTY(@subscriberKey) THEN
+  SET @errorFlag = "true"
+  Redirect("https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/cklze4gqq1q")
+ELSE
+
+IF (@isContact > 0) THEN  
+  SET @objectType = "Contact"
+ELSEIF (@isLead > 0) THEN
+  SET @objectType = "Lead"
+ELSE
+  SET @errorFlag = "true"
+ENDIF                   
+
+ IF @errorFlag == "false" THEN    
+/* Retrieve basic fields from Contact/Lead */
+  SET @crmRows = RetrieveSalesforceObjects(@objectType, "IndividualId", "Id", "=", @subscriberKey)
+  IF RowCount(@crmRows) == 0 THEN
+    /* No matching record, redirect to error page */
+    Redirect("https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/cklze4gqq1q")
+  ELSE  
+    SET @row = Row(@crmRows, 1)
+    SET @individualId = Field(@row, "IndividualId")
+  ENDIF                            
+ENDIF             
+
+/* Proceed to fetch dynamic editable fields */
+IF @errorFlag == "false" THEN
+  SET @rows = RetrieveSalesforceObjects(
+    "CM_ContactCustomSetting__c",        
+    "CM_Active__c,CM_ApiName__c, CM_Data_Type__c, CM_Editable__c, CM_Label__c, CM_Required__c",  
+    "CM_Active__c", "=", "True"
+  )
+  SET @rowCount = RowCount(@rows)
+  SET @fieldNames = ""
+  FOR @i = 1 TO @rowCount DO
+    SET @row = Row(@rows, @i)
+    SET @fieldName = Field(@row, "CM_ApiName__c")
+    SET @fieldNames = Concat(@fieldNames, IIF(Length(@fieldNames) > 0, ",", ""), @fieldName)
+    NEXT @i
+
+  /* Retrieve values from Contact or Lead using the same fields */
+  SET @objectRows = RetrieveSalesforceObjects(@objectType, @fieldNames, "Id", "=", @subscriberKey)
+  SET @objectRow = Row(@objectRows, 1)
+ENDIF
+]%%
+ 
+    <header id="site-header" class="band padded" aria-label="Site Banner">
+      <div class="container">
+        <div class="layout brand">
+          <div class="site-logo">
+            <a href="%%=v(@Company_Website_URL)=%%"><img src="%%=v(@Company_LOGO_image_URL)=%%" alt="Icreon" width="170" height="37"></a>
+          </div>
+          <div class="site-branding">
+            <p class="site-title"><a>%%=v(@pageName)=%%</a></p>
+          </div>
+        </div>
+      </div>
+    
+    </header>
+
+    <main id="main" tabindex="-1" class="band padded">
+      <div class="container">
+        <div class="layout">
+          <div class="article">
+            <article>
+              %%[
+              /* Assume @rows holds all rows from CM_ContactCustomSetting__c */
+
+              SET @welcomeName = ""
+              SET @fieldCounter = 0
+              SET @firstNameApi = ""
+
+              FOR @i = 1 TO @rowCount DO
+                SET @row = Row(@rows, @i)
+                SET @ApiName = Field(@row, "CM_ApiName__c")
+                SET @Label = Field(@row, "CM_Label__c")
+                SET @Editable = Field(@row, "CM_Editable__c")
+                SET @Value = Field(@objectRow, @ApiName)
+
+                IF Lowercase(@Label) == "first name" OR Lowercase(@ApiName) == "firstname" THEN
+                  SET @welcomeName = @Value
+                  SET @firstNameApi = @ApiName
+                ENDIF
+              NEXT @i 
+              ]%%
+              <h1 id="WelcomeH">Welcome, %%=v(@welcomeName)=%% </h1>
+              <div>  
+           <table style="width: 100%;">
+    %%[
+      SET @fieldCounter = 0
+      FOR @i = 1 TO @rowCount DO
+        SET @row = Row(@rows, @i)
+        SET @ApiName = Field(@row, "CM_ApiName__c")
+        SET @Label = Field(@row, "CM_Label__c")
+        SET @Editable = Field(@row, "CM_Editable__c")
+        SET @Value = Field(@objectRow, @ApiName)
+
+        IF MOD(@fieldCounter, 2) == 0 THEN
+    ]%%
+    <tr>
+    %%[ENDIF]%%
+      <td style="width: 50%;">
+        <div class="field-container">
+          <span class="field-label">%%=v(@Label)=%%:</span>
+          <span class="field-value editable" 
+              name="%%=v(@ApiName)=%%" 
+              contenteditable="false"
+              data-field="%%=v(@ApiName)=%%"
+              data-required="%%=IIF(Field(@row, 'CM_Required__c') == 'true','true','false')=%%"
+              data-type="%%=v(Field(@row, 'CM_Data_Type__c'))=%%">
+          %%=v(@Value)=%%
+        </span>
+        %%[IF @Editable == "true" THEN]%%
+          <span class="edit-icon" data-field="%%=v(@ApiName)=%%">&#x1F589;</span>
+        %%[ENDIF]%%
+        <div class="error-message" id="error-%%=v(@ApiName)=%%" style="color:red; font-size:12px; display:none;"></div>
+        </div>
+      </td>
+    %%[
+        SET @fieldCounter = Add(@fieldCounter, 1)
+        IF MOD(@fieldCounter, 2) == 0 OR @i == @rowCount THEN
+    ]%%
+    </tr>
+    %%[ENDIF]%%
+    %%[NEXT @i]%%
+  </table>
+              <div id="response"></div>
+              </div>
+              <p>If you want to customize the frequency or types of emails you receive, simply choose your preferences from the options provided below.</p>
+              <div id="main-content">    
+                <div class="ui-tabs tabs-navbar">
+                  <div aria-label="Show Subscriptions" class="dark full-window large">
+                    <div class="flex-container">
+                      <div>My Subscriptions</div>
+                    </div>
+                  </div>
+                  <div role="tablist" aria-label="Show Subscriptions" class="Grey full-window large">
+                    <div class="container">
+                      <button role="tab" aria-selected="true" aria-controls="panel-all-subscriptions" id="tab-all-subscriptions" tabindex="0" data-tab="subscriptions">Email</button>
+                      <!--  Enable when needed        <button role="tab" aria-selected="false" aria-controls="panel-Text" id="tab-Text" tabindex="-1">Text</button> --> 
+                    </div>
+                  </div>
+                  <div id="panel-all-subscriptions" role="tabpanel" aria-labelledby="tab-all-subscriptions">
+                    <dialog id="messages" role="dialog" aria-modal="false" aria-label="Notifications" tabindex="-1" class="form-updates small ui-toast updated dismiss" style="z-index:20000">
+                    <button class="dialog-close"><span class="sr-only">Close</span></button> <!-- The .dialog-close button is required. -->
+                    <div aria-live="polite" class="dialog-content"><p>Success! Your preference for <strong>Volunteer</strong> has been updated!</p></div>
+                    </dialog>
+
+                    <!-- Popup Modal (Hidden Initially) -->
+    <dialog id="subscriptions-modal" class="modal">
+      <div class="modal-content">
+         <div class="dialog-toolbar">
+            <h2>All Subscriptions</h2>
+         <button id="subscriptions-close" class="close-button"><span class="sr-only">Close</span></button>
+         </div>
+       <div class="modal-body"> 
+    <p>Select which mailings you would like to subscribe to and save your preferences.</p>
+
+    <form aria-label="Sort Categories" class="subscription-sort">
+      <label for="sort-by" class="sr-only">Sort By</label>
+      <select id="sort-by" name="sort-by">
+        <option value="az">A - Z</option>
+        <option value="za">Z - A</option>
+      </select>
+    </form>
+
+    <div class="accordion-set">
+      %%[
+        SET @subRows = LookupOrderedRows(@Synchronized_Communication_Subscription_DataExtension_Name, 0, "Name ASC", "CM_Is_Active__c", "true")
+        SET @channelRows = LookupOrderedRows(@Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name, 0, "Name ASC", "CM_IsActive__c", "true", "CM_Visible__c", "true", "CM_Transactional__c", "false", "EngagementChannelTypeId", @emailECT)
+
+        SET @allConsentRows = RetrieveSalesforceObjects("CommSubscriptionConsent", "Id, PrivacyConsentStatus, CommSubscriptionChannelTypeId", "ConsentGiverId", "=", @individualId)
+        SET @consentCount = RowCount(@allConsentRows)
+
+        SET @subCount = RowCount(@subRows)
+        IF @subCount > 0 THEN
+          FOR @i = 1 TO @subCount DO
+            SET @subRow = Row(@subRows, @i)
+            SET @subId = Field(@subRow, "Id")
+            SET @subName = Field(@subRow, "Name")
+            SET @channelCount = RowCount(@channelRows)
+            SET @matchedChannelCount = 0
+
+            /* Count matching channels for this subscription */
+            FOR @j = 1 TO @channelCount DO
+              SET @channelRow = Row(@channelRows, @j)
+              SET @channelSubId = Field(@channelRow, "CommunicationSubscriptionId")
+              IF @channelSubId == @subId THEN
+                SET @matchedChannelCount = Add(@matchedChannelCount, 1)
+              ENDIF
+            NEXT @j
+
+            IF @matchedChannelCount > 0 THEN
+      ]%%
+      <details class="subscribed">
+        <summary>%%=v(@subName)=%%<span class="sr-only"> (You have active subscriptions in this category.)</span></summary>
+        <div class="subscription-category">
+          <ul class="subscription-list">
+            %%[
+              SET @channelCount = RowCount(@channelRows)
+              FOR @j = 1 TO @channelCount DO
+                SET @channelRow = Row(@channelRows, @j)
+                SET @channelTypeId = Field(@channelRow, "Id")
+                SET @channelName = Field(@channelRow, "Name")
+                SET @channelDesc = Field(@channelRow, "CM_Description__c")
+                SET @channelSubId = Field(@channelRow, "CommunicationSubscriptionId")
+                SET @readOnly = IIF(EMPTY(Field(@channelRow, "CM_Read_Only__c")), "false", Field(@channelRow, "CM_Read_Only__c"))
+              /*  SET @autoSubscribe = IIF(EMPTY(Field(@channelRow, "CM_Auto_Subscribe__c")), "false", Field(@channelRow, "CM_Auto_Subscribe__c"))*/
+
+                IF @channelSubId == @subId THEN
+
+                  SET @foundConsent = "false"
+                  SET @consentRecordId = ""
+                  SET @liveConsentStatus = "OptOut"
+
+                  FOR @k = 1 TO @consentCount DO
+                  SET @consentRow = Row(@allConsentRows, @k)
+                  IF Field(@consentRow, "CommSubscriptionChannelTypeId") == @channelTypeId AND @foundConsent == "false" THEN
+                    SET @consentRecordId = Field(@consentRow, "Id")
+                    SET @liveConsentStatus = Field(@consentRow, "PrivacyConsentStatus")
+                    SET @foundConsent = "true"
+                  ENDIF
+                NEXT @k
+
+
+                  SET @isSubscribed = IIF(@liveConsentStatus == "OptIn", "true", "false")
+                  SET @isUnsubscribed = IIF(@isSubscribed == "true", "false", "true")
+            ]%%
+                  <li>
+                       <div class="description">
+                        <h4>%%=v(@channelName)=%%</h4>
+                       <div class="show-more-containersmj">
+                            <div class="text-containersmj truncatedsmj">
+                                %%=v(@channelDesc)=%%
+                         </div>
+                            <button class="toggle-buttonsmj" style="display: none;">Show More</button>
+                        </div>
+                      </div>
+                    <div class="buttons">
+                      %%[IF @readOnly == "true" THEN]%%
+                        <div class="button-pair required-mailing">
+                          <button aria-pressed="true" class="subscribe" disabled="disabled">Subscribed</button>
+                        </div>
+                      %%[ELSE]%%
+                        <div class="button-pair">
+                          <button 
+                            id="unsub%%=v(@channelTypeId)=%%"
+                            data-channel = "%%=v(@channelTypeId)=%%"
+                            data-consentid="%%=v(@consentRecordId)=%%"
+                            onclick="handlePreference('Unsubscribe', '%%=v(@channelTypeId)=%%', '%%=v(@consentRecordId)=%%', '%%=v(@individualId)=%%', '%%=v(@channelName)=%%')" 
+                            aria-pressed="%%=v(@isUnsubscribed)=%%" 
+                            class="unsubscribe" 
+                            aria-label="%%=IIF(@isUnsubscribed == 'true','Unsubscribed','Unsubscribe')=%%">
+                            %%=IIF(@isUnsubscribed == 'true','Unsubscribed','Unsubscribe')=%%
+                          </button>
+                          <button 
+                            id="sub%%=v(@channelTypeId)=%%"
+                            data-channel = "%%=v(@channelTypeId)=%%"
+                            data-consentid="%%=v(@consentRecordId)=%%"
+                            onclick="handlePreference('Subscribe', '%%=v(@channelTypeId)=%%', '%%=v(@consentRecordId)=%%', '%%=v(@individualId)=%%', '%%=v(@channelName)=%%')" 
+                            aria-pressed="%%=v(@isSubscribed)=%%" 
+                            class="subscribe" 
+                            aria-label="%%=IIF(@isSubscribed == 'true','Subscribed','Subscribe')=%%">
+                            %%=IIF(@isSubscribed == 'true','Subscribed','Subscribe')=%%
+                          </button>
+                        </div>
+                      %%[ENDIF]%%
+                    </div>
+                  </li>
+            %%[
+                ENDIF /* match CommSubscriptionId */
+              NEXT @j
+            ]%%
+          </ul>
+        </div>
+      </details>
+      %%[ 
+          ENDIF /* End of matchedChannelCount check */
+          NEXT @i
+        ENDIF
+      ]%%
+    </div>
+   </div>
+  </div>
+</dialog>
+
+                    
+                    <div class="subscription-category">
+  <ul class="subscription-list">
+    %%[
+    SET @channelRow = LookupRows(@Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name, "CM_Publication_List_Id__c", @pubList)
+
+    IF RowCount(@channelRow) > 0 THEN
+      SET @firstRow = Row(@channelRow, 1)
+      SET @commSubId = Field(@firstRow, "CommunicationSubscriptionId")
+
+      SET @allChannelTypes = LookupOrderedRows(
+        @Synchronized_Communication_Subscription_Channel_Type_DataExtension_Name,
+        0, "Name ASC",
+        "CM_IsActive__c", "true",
+        "CM_Visible__c ", "true",
+        "CM_Transactional__c", "false",
+        "EngagementChannelTypeId", @emailECT,
+        "CommunicationSubscriptionId", @commSubId
+      )
+
+      IF RowCount(@allChannelTypes) > 0 THEN
+
+        FOR @i = 1 TO RowCount(@allChannelTypes) DO
+          SET @ctRow = Row(@allChannelTypes, @i)
+          SET @ctName = Field(@ctRow, "Name")
+          SET @ctId = Field(@ctRow, "Id")
+          SET @ctDesc = Field(@ctRow, "CM_Description__c")
+          SET @ctReadOnly = IIF(EMPTY(Field(@ctRow, "CM_Read_Only__c")), "false", Field(@ctRow, "CM_Read_Only__c"))
+      /*    SET @ctAutoSub = IIF(EMPTY(Field(@ctRow, "CM_Auto_Subscribe__c")), "false", Field(@ctRow, "CM_Auto_Subscribe__c"))*/
+
+          SET @isSubscribed = "false"
+          SET @isUnsubscribed = "true"
+          SET @consentId = ""
+          SET @ConsentStatus = ""
+
+          /* Retrieve consent record */
+          SET @consentRows = RetrieveSalesforceObjects(
+            "CommSubscriptionConsent",
+            "Id, PrivacyConsentStatus",
+            "CommSubscriptionChannelTypeId", "=", @ctId,
+            "ConsentGiverId", "=", @individualId
+          )
+          SET @consentRowCount = RowCount(@consentRows)
+
+          IF @ctReadOnly == "true" THEN
+            SET @isSubscribed = "true"
+            SET @isUnsubscribed = "false"
+          ELSE
+            IF @consentRowCount > 0 THEN
+              SET @consentRow = Row(@consentRows, 1)
+              SET @consentId = Field(@consentRow, "Id")
+              SET @ConsentStatus = Field(@consentRow, "PrivacyConsentStatus")
+             /* Output(Concat("Consent Record Id::::::::::::", @consentId))*/
+
+              IF @ConsentStatus == "OptIn" THEN
+                SET @isSubscribed = "true"
+                SET @isUnsubscribed = "false"
+              ELSE
+                SET @isSubscribed = "false"
+                SET @isUnsubscribed = "true"
+              ENDIF
+            ENDIF
+          ENDIF
+    ]%%
+
+    <li>
+      <div class="description">
+        <h4>%%=v(@ctName)=%%</h4>
+       <div class="show-more-containersm">
+            <div class="text-containersm truncatedsm">
+                %%=v(@ctDesc)=%%
+            </div>
+            <button class="toggle-buttonsm" style="display: none;">Show More</button>
+        </div>
+      </div>
+      <div class="buttons">
+        <div class="button-pair %%=IIF(@ctReadOnly == "true", "required-mailing", "")=%%">
+          %%[ IF @ctReadOnly == "true" THEN ]%%
+               <button 
+                  aria-pressed="true" 
+                  class="subscribe" 
+                  aria-label="Subscribed (This is a required campus mailing)" 
+                  disabled="disabled">
+                  Subscribed
+                </button>
+          %%[ ELSE ]%%
+                              <button 
+                                id="unsub%%=v(@ctId)=%%"
+                                data-channel = "%%=v(@ctId)=%%"
+                                onclick="handlePreference('Unsubscribe', '%%=v(@ctId)=%%', '%%=v(@consentId)=%%', '%%=v(@individualId)=%%','%%=v(@ctName)=%%')" 
+                                aria-pressed="%%=IIF(@isUnsubscribed == 'true','true','false')=%%" 
+                                class="unsubscribe" 
+                                aria-label="%%=IIF(@isUnsubscribed == 'true','Unsubscribed','Unsubscribe')=%%">
+                                %%=IIF(@isUnsubscribed == 'true','Unsubscribed','Unsubscribe')=%%
+                              </button>
+
+                              <button 
+                                id="sub%%=v(@ctId)=%%"
+                                data-channel = "%%=v(@ctId)=%%"
+                                onclick="handlePreference('Subscribe', '%%=v(@ctId)=%%', '%%=v(@consentId)=%%', '%%=v(@individualId)=%%','%%=v(@ctName)=%%')" 
+                                aria-pressed="%%=IIF(@isSubscribed == 'true','true','false')=%%" 
+                                class="subscribe" 
+                                aria-label="%%=IIF(@isSubscribed == 'true','Subscribed','Subscribe')=%%">
+                                %%=IIF(@isSubscribed == 'true','Subscribed','Subscribe')=%%
+                              </button>
+          %%[ ENDIF ]%%
+        </div>
+      </div>
+    </li>
+
+    %%[
+        NEXT @i
+      ELSE
+    ]%%
+        <p>No available subscription options for Publication List ID %%=v(@pubList)=%%.</p>
+    %%[
+      ENDIF
+    ELSE
+    ]%%
+      <p>No Communication Subscription found for Publication List ID: %%=v(@pubList)=%%.</p>
+    %%[
+    ENDIF
+    ]%%
+  </ul>
+</div>
+ 
+                  </div>
+                </div>
+              </div>
+
+              <footer class="article-footer full-window">
+                <div class="container">
+                  <p>
+                    If you want to manage all communication subscriptions and update advance options.
+                  </p>
+                  <div class="footer-button-row extra-options">
+                    <div class="button-actions">
+                      <button id="show-all-button" class="tab-button" data-tab="show-all">Show All Subscriptions</button>
+                    </div>
+                    <div class="advance">
+                      <button class="button-advance">Advanced Options</button>
+                    </div>
+                    <div class="right-button">
+                      <button class="button-unsubscribe-all red">Unsubscribe from all</button>
+                    </div>
+                  </div>
+                </div>
+              </footer>
+
+
+
+              <button class="back-to-top red floating" data-target="#main">Back to Top</button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer id="site-footer" class="band padded dark small" aria-label="Site Footer">
+      <div class="container">
+        <div class="layout">
+          <ul>
+            <li><a href=" ">Consent Management</a> ©2025</li>
+            <!--     <li><a href=" "> </a></li>
+                    <li><a href=" "> </a></li>  -->
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <dialog id="modal" role="dialog" aria-modal="true" aria-label="Dialog" tabindex="-1" class="ui-modal inline-close">
+            <div class="dialog-toolbar">
+            <h2>Please Confirm</h2>
+            <button class="dialog-close red"><span class="sr-only">Close</span></button>
+            </div>
+            <div class="container">
+            <div class="dialog-content">
+          <p class="intro">You're about to unsubscribe from all marketing communications.</p>
+        </div>
+         <div class="dialog-actions">
+          <button onclick="handleUnsubscribeAll('%%=v(@individualId)=%%')" class="dialog-confirm red">Unsubscribe</button>
+          <button class="dialog-cancel medium-gray">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+   
+%%[
+SET @rows = RetrieveSalesforceObjects(
+  "CM_ConsentAdvanceOptions__c",        
+  "CM_ApiName__c, Description__c, CM_Label__c, CM_Visible__c",  
+  "CM_Visible__c", "=", "True"
+)
+
+SET @rowCount = RowCount(@rows)
+SET @fieldNames = ""
+FOR @i = 1 TO @rowCount DO
+  SET @row = Row(@rows, @i)
+  SET @fieldName = Field(@row, "CM_ApiName__c")
+  SET @fieldNames = Concat(@fieldNames, IIF(Length(@fieldNames) > 0, ",", ""), @fieldName)
+NEXT @i
+
+SET @contactRows = RetrieveSalesforceObjects(
+  "Individual",
+  @fieldNames,
+  "Id", "=", @individualId
+)
+SET @contactRow = Row(@contactRows, 1)
+]%%
+ <dialog id="advanced-options-modal" role="dialog" aria-modal="true" aria-label="Advanced Options Dialog" tabindex="-1" class="advanced-modal">
+    <div id="loading-spinnerAD" style="display: none; z-index:5000">
+      <div class="spinner"></div>
+    </div>
+   <div class="dialog-toolbar">
+      <h2>Advanced Subscription Options</h2>
+       <button class="close-button" id="advanced-options-close" type="button">
+         <span class="sr-only">Close</span>
+        </button>
+     </div>
+       <div class="dialog-content" id="advanced-options-scroll-area">
+        <div id="advanced-options-message" class="success-message" style="display:none; color:green; margin-bottom: 1em;"></div>
+        <form id="advanced-options-form" action="#">
+         %%[
+          FOR @i = 1 TO @rowCount DO
+            SET @row = Row(@rows, @i)
+            SET @ApiName = Field(@row, "CM_ApiName__c")
+            SET @Label = Field(@row, "CM_Label__c")
+            SET @Description = Field(@row, "Description__c")
+            SET @Value = Field(@contactRow, @ApiName)
+          ]%%
+       <div class="checkbox-group" style="margin-bottom: 1em;">
+    <input type="checkbox" id="%%=v(@ApiName)=%%" name="%%=v(@ApiName)=%%" value="true" %%[IF @Value == "true" THEN]%%checked%%[ENDIF]%%>
+    <label for="%%=v(@ApiName)=%%" style="font-weight: bold; cursor:pointer;">%%=v(@Label)=%%</label>
+    <div class="checkbox-description" style="font-size: 0.9em; color: #555; margin-left: 1.5em;">
+      %%=v(@Description)=%%
+    </div>
+  </div>
+%%[ NEXT @i ]%%
+      </form>
+     </div>
+        
+      <div class="dialog-actions">
+      <button onclick="handleAdvancedOptionsSave('%%=v(@individualId)=%%')" class="dialog-confirm red">Save</button>
+      <button class="dialog-cancel medium-gray" id="advanced-options-cancel" type="button">Cancel</button>
+    </div> 
+</dialog>
+%%[
+          ENDIF
+        ENDIF
+ ]%%
+
+    <script src="%%=v(@JQuery_CodeResource_URL)=%%"></script> <!-- This local copy of jQuery can be replaced with whatever is convenient (none of the jQuery code is version-sensitive) -->
+    <script src="%%=v(@JS_CodeResource_URL)=%%"></script>
+ <script>
+let initialPreferences = {};
+
+function storeInitialPreferences() {
+  const checkboxes = document.querySelectorAll("#advanced-options-form input[type='checkbox']");
+  initialPreferences = {};
+  checkboxes.forEach(checkbox => {
+    initialPreferences[checkbox.id] = checkbox.checked;
+  });
+}
+
+function restorePreferences() {
+  const checkboxes = document.querySelectorAll("#advanced-options-form input[type='checkbox']");
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = initialPreferences[checkbox.id];
+  });
+}
+
+// Hook into modal open to store initial states
+document.addEventListener("DOMContentLoaded", function () {
+  const modal = document.getElementById("advanced-options-modal");
+  const observer = new MutationObserver(() => {
+    if (modal.open) {
+      storeInitialPreferences();
+    }
+  });
+  observer.observe(modal, { attributes: true, attributeFilter: ["open"] });
+
+  // Cancel & Close button behavior
+  document.getElementById("advanced-options-cancel").addEventListener("click", function () {
+    restorePreferences();
+    modal.close(); // Only if you use <dialog open>
+  });
+
+  document.getElementById("advanced-options-close").addEventListener("click", function () {
+    restorePreferences();
+    modal.close();
+  });
+});
+   
+  function sendConsentUpdate(payload, onSuccess) {
+  console.log("Sending Payload:", payload);
+
+  $.ajax({
+    url: "%%=v(@Preference_HandlerPage_URL)=%%",
+    type: "POST",
+    contentType: "application/json; charset=utf-8",
+    dataType: "json",
+    data: JSON.stringify(payload),
+    beforeSend: function () {
+      $("#loading-spinner").show(); // Show loading spinner before sending
+    },
+    success: function (response) {
+      console.log("Server Response:", response);
+
+      setTimeout(function () {
+        $("#loading-spinner").hide(); // Hide spinner AFTER toast is shown
+
+         // Only call onSuccess if it's an update (not a new record)
+        if (!response.newRecordCreated) {
+          if (onSuccess && typeof onSuccess === "function") {
+            onSuccess(response);
+          }
+        }
+        
+        if (response.newRecordCreated) {
+          // Store message data in sessionStorage to show after reload
+          sessionStorage.setItem("consentRecordCreated", "true");
+          sessionStorage.setItem("channelTypeName", payload.channelTypeName || "this channel");
+
+          // Keep spinner showing, then reload
+          $("#loading-spinner").show();
+          location.reload(); // No timeout needed
+        }
+      }, 2000); // Keep spinner for 2 seconds (can adjust this)
+    },
+    error: function (error) {
+      console.error("AJAX Error:", error);
+
+      setTimeout(function () {
+        $("#loading-spinner").hide(); // Keep spinner until toast is shown
+
+        $("#messages").addClass("updated").find(".dialog-content").first().html(
+          `<p>Error! We couldn't process your request. Please try again later.</p>`
+        );
+        animateDialog("#messages");
+      }, 2000);
+    }
+  });
+}
+function handlePreference(action, channelTypeId, consentRecordId, individualId, channelTypeName) {
+  const isOptIn = action === "Subscribe";
+
+  const payload = {
+    mode: "single",
+    consentRecordId,
+    channelTypeId,
+    individualId,
+    privacyConsentStatus: isOptIn.toString(),
+    channelTypeName // Add this so we can use it after reload
+  };
+
+  sendConsentUpdate(payload, function (response) {
+    if (response.result === "success") {
+      // Only update the button UI after successful response
+      const subscribeBtns = $(`button[data-channel="${channelTypeId}"]`);
+
+      subscribeBtns.each(function () {
+        const btnId = $(this).attr("id");
+        if (action === "Subscribe") {
+          if (btnId.startsWith("sub")) {
+            $(this).attr("aria-pressed", "true").text("Subscribed");
+          } else if (btnId.startsWith("unsub")) {
+            $(this).attr("aria-pressed", "false").text("Unsubscribe");
+          }
+        } else if (action === "Unsubscribe") {
+          if (btnId.startsWith("sub")) {
+            $(this).attr("aria-pressed", "false").text("Subscribe");
+          } else if (btnId.startsWith("unsub")) {
+            $(this).attr("aria-pressed", "true").text("Unsubscribed");
+          }
+        }
+      }
+);
+      if (action === "Subscribe") {
+        const checkbox = document.getElementById("HasOptedOutSolicit");
+        if (checkbox) {
+          checkbox.checked = false; // Uncheck = user is allowing solicitations
+        }
+      }
+      
+      $('#messages').addClass('updated').find('.dialog-content').first().html(
+        `<p style="word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">Success! Your preference for <strong>${channelTypeName}</strong> has been updated!</p>`
+      );
+    } else {
+       const subscribeBtns = $(`button[data-channel="${channelTypeId}"]`);
+       subscribeBtns.each(function () {
+        const btnId = $(this).attr("id");
+        if (action === "Subscribe") {
+          if (btnId.startsWith("sub")) {
+            $(this).attr("aria-pressed", "false").text("Subscribe");
+          } else if (btnId.startsWith("unsub")) {
+            $(this).attr("aria-pressed", "true").text("Unsubscribed");
+          }
+        } else if (action === "Unsubscribe") {
+          if (btnId.startsWith("sub")) {
+            $(this).attr("aria-pressed", "true").text("Subscribed");
+          } else if (btnId.startsWith("unsub")) {
+            $(this).attr("aria-pressed", "false").text("Unsubscribe");
+          }
+        }
+      });
+      $('#messages').addClass('updated').find('.dialog-content').first().html(
+        `<p style="word-wrap: break-word; overflow-wrap: break-word; white-space: normal;"> We couldn't update your preference for <strong>${channelTypeName}</strong>. Please try again later.</p>`
+      );
+    }
+
+    animateDialog('#messages');
+  });
+}
+ function handleUnsubscribeAll(individualId) {
+  const consentRecordIds = [];
+
+  // Loop through only active (not disabled) subscribed preferences
+  $(".subscribe[aria-pressed='true']").each(function () {
+    const $button = $(this);
+
+    // Skip if the button is disabled (readonly preference)
+    if ($button.prop("disabled")) return;
+
+    const consentId = $button.data("consentid");
+    if (consentId) {
+      consentRecordIds.push(consentId);
+    }
+  });
+
+  // If no active (non-readonly) preferences are subscribed
+  if (consentRecordIds.length === 0) {
+    $("#messages").addClass("updated").find(".dialog-content").first().html(
+      "<p>You have no active subscriptions to unsubscribe from.</p>"
+    );
+    animateDialog("#messages");
+    return;
+  }
+
+  // Payload for server
+  const payload = {
+    mode: "all",
+    individualId: individualId,
+    privacyConsentStatus: "OptOut",
+    consentRecordIds: consentRecordIds
+  };
+
+  // Send update
+  sendConsentUpdate(payload, function (response) {
+    if (response.result === "success") {
+      // Only update UI for editable preferences
+      $(".subscribe[aria-pressed='true']").each(function () {
+        const $button = $(this);
+        if (!$button.prop("disabled")) {
+          $button.attr("aria-pressed", "false").text("Subscribe");
+        }
+      });
+
+      $(".unsubscribe").each(function () {
+        const $button = $(this);
+        if (!$button.prop("disabled")) {
+          $button.attr("aria-pressed", "true").text("Unsubscribed");
+        }
+      });
+      
+      $("#messages").addClass("updated").find(".dialog-content").first().html(
+        "<p>You've been unsubscribed from all eligible communications.</p>"
+      );
+    } else {
+      $("#messages").addClass("updated").find(".dialog-content").first().html(
+        "<p>Error! Your preferences could not be updated.</p>"
+      );
+    }
+
+    animateDialog("#messages");
+  });
+}
+   
+  function handleAdvancedOptionsSave(individualId) {
+  const checkboxes = document.querySelectorAll("#advanced-options-form input[type='checkbox']");
+  const preferences = {};
+$("#loading-spinnerAD").show();
+  checkboxes.forEach(checkbox => {
+    checkbox.disabled = true;
+    preferences[checkbox.id] = checkbox.checked;
+  });
+
+  const payload = {
+    mode: "advanced",
+    individualId: individualId,
+    preferences: preferences
+  };
+
+  sendConsentUpdate(payload, function (response) {
+      $("#loading-spinnerAD").hide();
+    const messageBox = document.getElementById("advanced-options-message");
+
+    if (response.result === "success") {
+      messageBox.textContent = "Your preferences have been saved successfully.";
+      messageBox.style.color = "green";
+      storeInitialPreferences(); // update stored state to match saved state
+
+      //  Check if "ShouldForget" was checked
+      if (preferences["ShouldForget"] === true) {
+        // Replace this with your actual Thank You CloudPage URL
+        window.location.href = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/x2wuxjqjgvr";
+        return; // Exit to prevent further UI updates
+      }
+
+    } else {
+      messageBox.textContent = "There was an error saving your preferences. Please try again.";
+      messageBox.style.color = "red";
+    }
+
+    checkboxes.forEach(checkbox => checkbox.disabled = false);
+    messageBox.style.display = "block";
+
+    // Scroll modal to top so user sees the message
+    document.getElementById("advanced-options-scroll-area").scrollTo({ top: 0, behavior: "smooth" });
+
+    setTimeout(() => {
+      messageBox.style.display = "none";
+      messageBox.textContent = "";
+    }, 5000);
+  });
+}
+  // Optional: Add spinner style and toast modal for visual feedback
+  function animateDialog(selector) {
+    $(selector).fadeIn(300).delay(1000).fadeOut(400);
+  }
+   $(document).ready(function () {
+    const newConsentCreated = sessionStorage.getItem("consentRecordCreated");
+
+    if (newConsentCreated === "true") {
+      const channelTypeName = sessionStorage.getItem("channelTypeName") || "this channel";
+
+      // Clear the session storage flags
+      sessionStorage.removeItem("consentRecordCreated");
+      sessionStorage.removeItem("channelTypeName");
+
+      // Hide loading spinner just in case
+      $("#loading-spinner").hide();
+
+      // Show success toast
+      $("#messages").addClass("updated").find(".dialog-content").first().html(
+        `<p style="word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">Success! Your preference for <strong>${channelTypeName}</strong> has been updated!</p>`
+      );
+      animateDialog("#messages");
+    }
+  });
+</script>
+<script>
+        // Wait for the DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all show more containers
+            const containers = document.querySelectorAll('.show-more-containersm');
+            
+            // Function to check text overflow and initialize buttons
+            function initShowMore() {
+                containers.forEach(container => {
+                    const textContainer = container.querySelector('.text-containersm');
+                    const toggleButton = container.querySelector('.toggle-buttonsm');
+                    
+                    // Store original text height before truncation
+                    // Remove truncation temporarily to measure full height
+                    textContainer.classList.remove('truncatedsm');
+                    const fullHeight = textContainer.offsetHeight;
+                    textContainer.classList.add('truncatedsm');
+                    
+                    // Get height when truncated to one line
+                    const truncatedHeight = textContainer.offsetHeight;
+                    
+                    // Check if text needs the "Show More" button
+                    if (fullHeight > truncatedHeight) {
+                        toggleButton.style.display = 'block';
+                        
+                        // Add click event listener
+                        toggleButton.addEventListener('click', function() {
+                            if (textContainer.classList.contains('truncatedsm')) {
+                                // Expand
+                                textContainer.classList.remove('truncatedsm');
+                                textContainer.classList.add('expandedsm');
+                                toggleButton.textContent = 'Show Less';
+                            } else {
+                                // Collapse
+                                textContainer.classList.add('truncatedsm');
+                                textContainer.classList.remove('expandedsm');
+                                toggleButton.textContent = 'Show More';
+                            }
+                        });
+                    }
+                });
+            }
+            
+            // Initialize after a short delay to ensure styles are applied
+            setTimeout(initShowMore, 10);
+            
+            // Re-initialize on window resize
+            window.addEventListener('resize', function() {
+                // Debounce resize event
+                clearTimeout(window.resizeTimer);
+                window.resizeTimer = setTimeout(initShowMore, 200);
+            });
+        });
+</script>
+<script>
+                document.querySelectorAll('.edit-icon').forEach(icon => {
+                  icon.addEventListener('click', () => {
+                    const field = icon.previousElementSibling;
+                    field.setAttribute('contenteditable', 'true');
+                    field.focus();
+                  });
+                });
+
+                $(document).ready(function() {
+                  const subscriberKey = "%%=v(@subscriberKey)=%%";
+                  const objectType = "%%=v(@objectType)=%%";
+
+                  $('.edit-icon').on('click', function () {
+                    const $field = $(this).prev('.editable');
+                    $field.attr('contenteditable', 'true').focus();
+                  });
+
+                 $('.editable').on('blur', function () {
+                  const $field = $(this);
+                  const fieldName = $field.attr('name');
+                  const fieldValue = $field.text().trim();
+                  const isRequired = $field.data('required') === true || $field.data('required') === "true";
+                  const $errorDiv = $(`#error-${fieldName}`);
+
+                  $field.attr('contenteditable', 'false');
+
+                  let isValid = true;
+                    let errorMsg = "";
+                    const dataType = $field.data('type');
+
+                    if (fieldValue === "") {
+                        isValid = false;
+                        errorMsg = "This field is required and cannot be left blank.";
+                    } else {
+                      switch (dataType.toLowerCase()) {
+                        case "text":
+                          if (!/^[a-zA-Z\s]*$/.test(fieldValue)) {
+                            isValid = false;
+                            errorMsg = "Only text is allowed.";
+                          }
+                          break;
+                        case "phone":
+                          if (!/^\d{10}$/.test(fieldValue)) {
+                            isValid = false;
+                            errorMsg = "Please enter a valid 10-digit phone number.";
+                          }
+                          break;
+                        case "email":
+                          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fieldValue)) {
+                            isValid = false;
+                            errorMsg = "Please enter a valid email address.";
+                          }
+                          break;
+                        // Add more cases as needed
+                      }
+                    }
+
+
+                    if (!isValid) {
+                      $errorDiv.text(errorMsg).show();
+                      return;
+                    } else {
+                      $errorDiv.text("").hide(); // Clear error
+                    }
+
+                    // Show loading spinner
+                    $('#loading-spinner').show();
+                    
+                    const payload = {
+                      mode: "updateAll",
+                      contactId: subscriberKey,
+                      objectType: objectType,
+                      updates: {}
+                    };
+                    payload.updates[fieldName] = fieldValue;
+
+                    $.ajax({
+                    url: "%%=v(@Contact_Lead_HandlerPageURL)=%%",
+                    method: 'POST',
+                    data: JSON.stringify(payload),
+                    contentType: "application/json",
+                    beforeSend: function() {
+                      console.log("Sending Payload:", payload);
+                      $('#loading-spinner').show();
+                    },
+                    success: function (res) {
+                      $('#loading-spinner').hide();
+                      console.log("Response:", res);
+
+                      if (fieldName === "FirstName") {
+                        document.querySelector("#WelcomeH").innerText = "Welcome, " + payload.updates[fieldName];
+                      }
+
+                      // No success message shown on the page
+                    },
+                    error: function (xhr, status, error) {
+                      $('#loading-spinner').hide();
+                      console.error(`Error updating ${fieldName}:`, error);
+                      console.error("XHR:", xhr);
+                      console.error("Status:", status);
+
+                      // No error message shown on the page
+                    }
+                  });
+                  });
+                });
+</script>
+</body>
+</html>
+%%[
+ENDIF
+]%%

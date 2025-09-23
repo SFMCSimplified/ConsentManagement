@@ -1,0 +1,36 @@
+<script runat="server">
+Platform.Load("Core", "1.1.1");
+
+// Step 1: Get POST data
+/*var rawPayload ='[{"recordId": "0eBNS0000000MAD2A2", "ID": "", "MID": "514036154", "Name": "Geographic"}, {"recordId": "0eBNS0000000LfZ2AU", "ID": "", "MID": "514036154", "Name": "New_Channel_TypeNewsUpdated"}, { "recordId": "0eBNS0000000Ki22AE", "ID": "", "MID": "110007204", "Name": "cm_preference_10"},{ "recordId": "0eBNS0000000KiC2AU", "ID": "", "MID": "110007204", "Name": "cm_preference_20"},{"recordId": "0eBNS0000000Khx2AE", "ID": "", "MID": "110007204", "Name": "cm_preference_5"}]'; */
+var rawPayload = Platform.Request.GetPostData();
+var records = Platform.Function.ParseJSON(rawPayload);
+
+
+var urlMap = {
+    "514036154": "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/jcmykhxjev4",
+    "514036371": "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/3y1nuzxmfnz"
+};
+
+// Step 3: Set default URL
+var defaultUrl = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/jcmykhxjev4";
+
+// Step 4: Loop through each record and send POST
+for (var i = 0; i < records.length; i++) {
+    var record = records[i];
+    var mid = record.MID;
+    var targetUrl = urlMap[mid] || defaultUrl;
+
+    var contentType = "application/json";
+    var singlePayload = Platform.Function.Stringify([record]);
+
+    try {
+        var postResult = HTTP.Post(targetUrl, contentType, singlePayload);
+        Write("<br>POST to " + targetUrl + " | Status: " + postResult.StatusCode);
+        Write("<br>Response: " + postResult.Response);
+    } catch (e) {
+        Write("<br>Error posting to " + targetUrl + ": " + String(e));
+    }
+}
+</script>
+

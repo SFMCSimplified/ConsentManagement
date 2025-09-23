@@ -1,0 +1,125 @@
+<script runat="server">
+Platform.Load("Core", "1");
+
+// Set headers
+Platform.Response.SetResponseHeader("Content-Type", "application/json");
+Platform.Response.SetResponseHeader("Access-Control-Allow-Origin", "*");
+
+var response = {
+  result: "",
+  message: ""
+};
+
+try {
+  var jsonPost = Platform.Request.GetPostData();
+  var json = Platform.Function.ParseJSON(jsonPost);
+  var mode = json.mode;
+
+  if (mode === "single") {
+    var consentRecordId = json.consentRecordId;
+    var individualId = json.individualId;
+    var channelTypeId = json.channelTypeId;
+    var status = (json.privacyConsentStatus === "true") ? "OptIn" : "OptOut";
+
+    var singleScript = "\%\%[\n";
+    singleScript += "VAR @result, @indivRow, @hasOptedOutSolicit, @indivUpdateResult\n";
+
+if (consentRecordId && consentRecordId !== "") {
+  singleScript += "Set @result = UpdateSingleSalesforceObject('CommSubscriptionConsent', '" + consentRecordId + "', 'PrivacyConsentStatus', '" + status + "')\n";
+} else {
+  singleScript += "Set @result = CreateSalesforceObject('CommSubscriptionConsent', 3, 'ConsentGiverId', '" + individualId + "', 'CommSubscriptionChannelTypeId', '" + channelTypeId + "', 'PrivacyConsentStatus', '" + status + "')\n";
+}
+
+// Retrieve HasOptedOutSolicit from Individual
+singleScript += "SET @indivRow = RetrieveSalesforceObjects('Individual', 'HasOptedOutSolicit', 'Id', '=', '" + individualId + "')\n";
+singleScript += "IF RowCount(@indivRow) > 0 THEN\n";
+singleScript += "  SET @hasOptedOutSolicit = Field(Row(@indivRow, 1), 'HasOptedOutSolicit')\n";
+
+// If subscribing and HasOptedOutSolicit is true, set it to false
+if (status === "OptIn") {
+  singleScript += "  IF @hasOptedOutSolicit == 'true' THEN\n";
+  singleScript += "    SET @indivUpdateResult = UpdateSingleSalesforceObject('Individual', '" + individualId + "', 'HasOptedOutSolicit', 'false')\n";
+  singleScript += "  ENDIF\n";
+}
+
+singleScript += "ENDIF\n";
+
+singleScript += "Output(Concat(@result))\n";
+    singleScript += "]\%\%";
+
+    var execResult = Platform.Function.TreatAsContent(singleScript);
+    if (execResult !== "0") {
+  response.result = "success";
+  response.message = (consentRecordId && consentRecordId !== "")
+    ? "Consent record updated."
+    : "New consent record created.";
+  response.newRecordCreated = !(consentRecordId && consentRecordId !== "");
+} else {
+  response.result = "error";
+  response.message = "Failed to update/create consent record.";
+}
+
+  } else if (mode === "all") {
+    var individualId = json.individualId;
+    var privacyConsentStatus = json.privacyConsentStatus;
+    var consentRecordIdsArray = json.consentRecordIds;
+    var consentRecordIds = consentRecordIdsArray.join(",");
+
+    var multiScript = "\%\%[\n";
+    multiScript += "Set @consentRecordIds = '" + consentRecordIds + "'\n";
+    multiScript += "Set @consentIdArray = BuildRowsetFromString(@consentRecordIds, ',')\n";
+    multiScript += "Set @rowCount = RowCount(@consentIdArray)\n";
+    multiScript += "Set @resultString = ''\n";
+    multiScript += "For @i = 1 To @rowCount Do\n";
+    multiScript += "  Set @row = Row(@consentIdArray, @i)\n";
+    multiScript += "  Set @consentId = Field(@row, 1)\n";
+    multiScript += "  If Not Empty(@consentId) Then\n";
+    multiScript += "    Set @updated = UpdateSingleSalesforceObject('CommSubscriptionConsent', @consentId, 'PrivacyConsentStatus', '" + privacyConsentStatus + "')\n";
+    multiScript += "    Set @resultString = Concat(@resultString, '|', @consentId, ':', @updated)\n";
+    multiScript += "  EndIf\n";
+    multiScript += "Next @i\n";
+    multiScript += "Output(@resultString)\n";
+    multiScript += "]\%\%";
+
+    var execResult = Platform.Function.TreatAsContent(multiScript);
+    response.result = (execResult !== "0") ? "success" : "error";
+    response.message = (execResult !== "0") ? "All Consent record updated." : "Failed to update all consent record.";
+
+ } else if (mode === "advanced") {
+  var individualId = json.individualId;
+  var prefs = json.preferences;
+
+  var advancedScript = "\%\%[\n";
+  advancedScript += "Set @result = UpdateSingleSalesforceObject('Individual', '" + individualId + "',\n";
+
+  // Construct the field update pairs dynamically
+  var updates = [];
+  for (var fieldName in prefs) {
+    if (prefs.hasOwnProperty(fieldName)) {
+      var value = prefs[fieldName] ? "true" : "false";
+      updates.push("'" + fieldName + "', '" + value + "'");
+    }
+  }
+
+  // Join all updates with comma and newline
+  advancedScript += updates.join(",\n") + ")\n";
+  advancedScript += "Output(Concat(@result))\n";
+  advancedScript += "]\%\%";
+
+  // Execute AMPscript block
+  var execResult = Platform.Function.TreatAsContent(advancedScript);
+
+  response.result = (execResult !== "0") ? "success" : "error";
+  response.message = (execResult !== "0") ? "Individual consent updated." : "Failed to update Individual consent.";
+} else {
+    response.result = "error";
+    response.message = "Invalid mode or missing data.";
+  }
+
+} catch (e) {
+  response.result = "error";
+  response.message = "Exception: " + String(e.message);
+}
+
+Platform.Response.Write(Stringify(response));
+</script>

@@ -1,0 +1,79 @@
+{
+  "id": 225517,
+  "customerKey": "2209542b-5f0b-48af-bf4b-7999781ef251",
+  "objectID": "85cc42d1-00c0-4f0a-8556-45e08e773628",
+  "contentType": "text/html",
+  "assetType": {
+    "id": 205,
+    "name": "webpage",
+    "displayName": "Web Page"
+  },
+  "version": 1,
+  "name": "MCPM_AdvancedOptionsHandler",
+  "owner": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "createdDate": "2025-06-30T00:57:37.463-06:00",
+  "createdBy": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "modifiedDate": "2025-07-11T04:20:25.9-06:00",
+  "modifiedBy": {
+    "id": 713842911,
+    "email": "shanu.kaushik@icreon.com",
+    "name": "Shanu Kaushik",
+    "userId": "713842911"
+  },
+  "enterpriseId": 110007204,
+  "memberId": 110007204,
+  "status": {
+    "id": 1,
+    "name": "Draft"
+  },
+  "thumbnail": {
+    "thumbnailUrl": "/v1/assets/225517/thumbnail"
+  },
+  "category": {
+    "id": 738,
+    "name": "Content Builder",
+    "parentId": 0
+  },
+  "meta": {
+    "globalStyles": {
+      "isLocked": false,
+      "body": {
+        "max-width": "1280px"
+      },
+      "template": {},
+      "buttons": {},
+      "h1": {},
+      "h2": {},
+      "h3": {},
+      "links": {}
+    }
+  },
+  "views": {
+    "html": {
+      "thumbnail": {},
+      "content": "<script runat=\"server\">\nPlatform.Load(\"Core\", \"1.1\");\n\n// Set response headers\nPlatform.Response.SetResponseHeader(\"Content-Type\", \"application/json\");\nPlatform.Response.SetResponseHeader(\"Access-Control-Allow-Origin\", \"*\");\nPlatform.Response.SetResponseHeader(\"Access-Control-Allow-Methods\", \"POST, GET, OPTIONS\");\nPlatform.Response.SetResponseHeader(\"Access-Control-Allow-Headers\", \"Content-Type\");\n\ntry {\n    var jsonPost = Platform.Request.GetPostData();\n\n    if (!jsonPost) throw new Error(\"No request body received\");\n\n    var data = Platform.Function.ParseJSON(jsonPost);\n    var subscriberKey = data.SubscriberKey;\n\n    if (!subscriberKey) throw new Error(\"SubscriberKey is required\");\n\n    // Normalize checkbox values to \"True\"/\"False\" strings\n    var deleteMyData   = data.DeleteMyData ? \"True\" : \"False\";\n    var doNotProfile   = data.DoNotProfile ? \"True\" : \"False\";\n    var doNotMarket    = data.DoNotMarket ? \"True\" : \"False\";\n    var doNotTrack     = data.DoNotTrack ? \"True\" : \"False\";\n    var doNotProcess   = data.DoNotProcess ? \"True\" : \"False\";\n\n    // Update Data Extension\n    var updateResult = Platform.Function.UpdateData(\n        \"MCPM_SubscriberData\",\n        [\"SubscriberKey\"],\n        [subscriberKey],\n        [\"DeleteMyData\", \"DoNotProfile\", \"DoNotMarket\", \"DoNotTrack\", \"DoNotProcess\"],\n        [deleteMyData, doNotProfile, doNotMarket, doNotTrack, doNotProcess]\n    );\n\n    var deleteResult = null;\n\n    // If DeleteMyData is true, call DeleteContact API\n    if (deleteMyData === \"True\") {\n        var tokenPayload = {\n            \"grant_type\": \"client_credentials\",\n            \"client_id\": \"rbrze0z2mipy0mzbpiopd3ex\",\n            \"client_secret\": \"4rtZXF0w7VZejI4OYCVB272w\",\n            \"account_id\": \"110007204\"\n        };\n\n        var tokenResult = HTTP.Post(\n            \"https://mc-zbtgvdlwk4v8ynz-yh08qzczy.auth.marketingcloudapis.com/v2/token\",\n            \"application/json\",\n            Stringify(tokenPayload)\n        );\n\n        function extractFirstJSON(str) {\n            var first = str.indexOf(\"{\");\n            var last = str.lastIndexOf(\"}\");\n            if (first !== -1 && last !== -1) {\n                return Platform.Function.ParseJSON(str.substring(first, last + 1));\n            } else {\n                throw new Error(\"Token response is not valid JSON\");\n            }\n        }\n\n        var tokenResponse = extractFirstJSON(tokenResult.Response[0]);\n        var token = tokenResponse.access_token;\n\n        var deletePayload = {\n            values: [subscriberKey],\n            DeleteOperationType: \"ContactAndAttributes\"\n        };\n\n        var headerNames = [\"Authorization\"];\n        var headerValues = [\"Bearer \" + token];\n\n        deleteResult = HTTP.Post(\n            \"https://mc-zbtgvdlwk4v8ynz-yh08qzczy.rest.marketingcloudapis.com/contacts/v1/contacts/actions/delete?type=keys\",\n            \"application/json\",\n            Stringify(deletePayload),\n            headerNames,\n            headerValues\n        );\n\n        // Optional: Log response\n        // Write(\"Delete Response: \" + deleteResult.Response[0]);\n    }\n\n    // Send success response\n    var response = {\n        success: true,\n        message: \"Preferences updated successfully\",\n        deleted: deleteMyData === \"True\"\n    };\n\n    Write(Stringify(response));\n\n} catch (e) {\n    var errorMessage = e.message || \"Unexpected error\";\n    var errorResponse = {\n        success: false,\n        message: errorMessage\n    };\n    Write(Stringify(errorResponse));\n}\n</script>\n",
+      "meta": {},
+      "slots": {
+        "col1": {
+          "design": "<p style=\"font-family:arial;color:#ccc;font-size:11px;text-align:center;vertical-align:middle;font-weight:bold;padding:10px;margin:0;border:#ccc dashed 1px;\">Drop blocks or content here</p>",
+          "modelVersion": 2
+        }
+      },
+      "modelVersion": 2
+    }
+  },
+  "availableViews": [
+    "html"
+  ],
+  "modelVersion": 2
+}

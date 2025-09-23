@@ -1,0 +1,571 @@
+%%[
+  SET @keyId = RequestParameter('SubscriberKey')
+  SET @userId = RequestParameter('cID')
+  SET @Buname =  Lookup("Business_Unit_DE", "BU_Name", "BU_Id", @userId)
+  
+  /* ADD THIS TO ENSURE Email is available early */
+  SET @row = LookupRows("MCPM_SubscriberData", "SubscriberKey", @keyId)
+  IF RowCount(@row) > 0 THEN
+    SET @data = Row(@row, 1)
+    SET @Email = Field(@data, "Email")
+  ELSE
+    SET @Email = ""
+  ENDIF
+]%%
+<!DOCTYPE html>
+<html lang="en">
+  
+<head>
+  
+
+    <meta charset="utf-8">
+ <meta http-equiv="X-UA-Compatible" content="IE=edge">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Preference Center Management | Icreon</title>
+  <link rel="icon" type="image/png" href ="https://image.s11.sfmc-content.com/lib/fe4015717564047a771474/m/1/Icreon_logo_1.png">
+ 
+ <!-- Typography -->
+ <link rel="stylesheet" href="https://use.typekit.net/nwp2wku.css">
+ 
+ <!-- Icon Fonts -->
+ <link rel="stylesheet" href="">
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+ <!-- Project Stylesheet -->
+ <link rel="stylesheet" href="https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/nub2azqmifq">
+  
+   <style>
+   
+ 
+  
+
+    @media (max-width: 768px) {
+      table,
+      tr,
+      td {
+        display: block;
+        width: 100%;
+      }
+
+      .table-data {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+      }
+
+      .table-data label {
+        font-weight: bold;
+        margin-right: 1rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .layout {
+        flex-direction: row;
+      }
+
+      .field-group,
+      .subscription-list li {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      button {
+        width: auto;
+      }
+     
+      }
+    
+
+    header#site-header {
+      background: white;
+      padding: 1rem 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .site-logo img {
+      height: auto;
+      max-width: 200px;
+    }
+
+    .site-branding {
+      margin-top: 0.5rem;
+    }
+  </style>
+
+    <script>
+    const key = "%%=v(@keyId)=%%";
+    const mid = "%%=v(@userId)=%%";
+    const email = "%%=v(@Email)=%%";
+  </script>
+  
+</head>
+
+<body>
+  <!-- Loader -->
+<div id="global-loader">
+<div class="spinner"></div>
+</div>
+    <header id="site-header" class="band padded" aria-label="Site Banner">
+        <div class="container">
+            <div class="layout brand">
+                <div class="site-logo">
+                    <a href="https://www.icreon.com/"><img src="https://image.s11.sfmc-content.com/lib/fe3211717164077b741174/m/1/1f232790-212d-4bc4-88bd-392efc40baf7.png" alt="Icreon" width="200" height="37"></a>
+                </div>
+                <div class="site-branding">
+                    <p class="site-title"><a href="/">Preference Center Management</a></p>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main id="main" tabindex="-1" class="band padded">
+        <div class="container">
+            <div class="layout">
+                <div class="article">
+%%[
+SET @SubscriberKey = @keyId
+SET @row = LookupRows("MCPM_SubscriberData", "SubscriberKey", @SubscriberKey)
+IF RowCount(@row) > 0 THEN
+  SET @data = Row(@row, 1)
+  SET @FirstName = Field(@data, "FirstName")
+  SET @LastName = Field(@data, "LastName")
+  SET @Email = Field(@data, "Email")
+  SET @Phone = Field(@data, "Phone")
+ELSE
+  SET @FirstName = ""
+  SET @LastName = ""
+  SET @Email = ""
+  SET @Phone = ""
+ENDIF
+]%%
+                    <article>
+                        <section>
+                        <h1 id="welcome-name">Welcome, %%=v(@FirstName)=%%  </h1>
+                        
+                        <div>
+                            <table>
+                                <tr>
+                                    <td class="table-data"><label>First Name:</label></td>
+                                    <td class="table-data editable" data-field="first-name">
+                                    <span class="td-color">%%=v(@FirstName)=%%</span>
+                                    <i class="fa fa-pencil edit-icon" style="cursor:pointer; margin-left: 5px;"></i>
+                                    </td>
+
+                                    <td class="table-data"><label>Last Name:</label></td>
+                                    <td class="table-data editable" data-field="last-name">
+                                    <span class="td-color">%%=v(@LastName)=%%</span>
+                                    <i class="fa fa-pencil edit-icon" style="cursor:pointer; margin-left: 5px;"></i>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="table-data"><label>Email:</label></td>
+                                    <td class="table-data editable" data-field="email">
+                                    <span class="td-color">%%=v(@Email)=%%</span>
+                                    <i class="fa fa-pencil edit-icon" style="cursor:pointer; margin-left: 5px;"></i>
+                                    </td>
+
+                                    <td class="table-data"><label>Phone:</label></td>
+                                    <td class="table-data editable" data-field="phone">
+                                    <span class="td-color">%%=v(@Phone)=%%</span>
+                                    <i class="fa fa-pencil edit-icon" style="cursor:pointer; margin-left: 5px;"></i>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <p>If you want to customize the frequency or types of emails you receive, simply choose your preferences from the options provided in the groups below.</p>
+                        </section>
+         <div id="main-content">    
+                            <div class="ui-tabs tabs-navbar">
+                                <div aria-label="Show Subscriptions" class="dark full-window large">
+                                    <div class="flex-container">
+                                        <div>Subscriptions</div>
+                                    </div>
+                                </div>
+
+           <div id="panel-all-subscriptions" role="tabpanel" aria-labelledby="tab-all-subscriptions">
+                                    <div id="messages" role="alert">
+                                        <button class="dialog-close" aria-label="Close toast">&times;</button>
+                                        <div class="dialog-content">
+                                            <p>Success! Your preference for <strong>Volunteer</strong> has been updated!</p>
+                                        </div>
+                                    </div>
+                                  <!-- Popup Modal (Hidden Initially) -->
+                                    <dialog id="subscriptions-modal" class="modal">
+                                        <div class="modal-content">
+                                            <div class="modalspinnercontainer">
+                                              <div
+                                                class="modalspinner">
+                                              </div>
+                                          </div>
+                                            <div class="dialog-toolbar">
+                                              <h2>All Subscriptions</h2>
+                                              <button id="subscriptions-close" class="close-button"><span class="close-icon">&times;</span></button>
+                                            </div>
+                                        <div class="modal-body"> 
+                                             <p>Select which mailings you would like to subscribe to and save your preferences.</p>
+                                            
+                                            <div class="accordion-set"> <!-- New container around <details> tags to enable "Expand all" functionality. -->
+                                                     <script runat="server">
+    Platform.Load("Core", "1.1.1");
+    var ampKey = Variable.GetValue("@keyId");
+    //Write("AMP Keyss: " + ampKey);
+
+    var rows = DataExtension.Init("0E4DBF0E-28AD-49AF-9928-3BDB978BC65B").Rows.Retrieve();
+         var filter2 = {
+        Property: "Key",
+        SimpleOperator: "equals",
+        Value: ampKey  
+    };
+                                                
+                                                
+             var getsubscriberpref = DataExtension.Init("MCPM-MS").Rows.Retrieve(filter2);
+             
+                
+      var allPrefs = [];                       
+
+    if (rows && rows.length > 0) {
+        
+        for (var i = 0; i < rows.length; i++) {
+            Write('<details class="subscribed">');
+
+            // Summary with category name and accessible span
+            Write('<summary>' + rows[i].BU_Name + '<span class="sr-only"> (You have active subscriptions in this category.)</span></summary>');
+
+              var filter =  {
+    LeftOperand: {
+        Property: "MID",
+        SimpleOperator: "equals",
+        Value: rows[i].BU_Id
+    },
+    RightOperand: {
+        Property: "Status",
+        SimpleOperator: "equals",
+        Value: "True"
+    },
+    LogicalOperator: "AND"
+};
+        
+
+            var getpublist = DataExtension.Init("5F911D18-CC8E-4F9F-8485-6AD81AEFD0C7").Rows.Retrieve(filter);
+
+            Write('<div class="subscription-category">');
+            Write('<ul class="subscription-list">');
+
+            for (var j = 0; j < getpublist.length; j++) {
+           var prefName = getpublist[j].Preference_Name;
+           var prefid = getpublist[j].ListId;
+           var Mid =  getpublist[j].MID;
+           var trimname = getpublist[j].TrimmedPreferences;
+           var sub = getsubscriberpref[0][trimname];
+           
+              
+              
+           var pl = {"Name":trimname,"prefid":prefid,"Mid":Mid};
+              allPrefs.push(pl);
+
+             // DEBUG OUTPUT
+         // Write('<p style="color:red;">Debug - Preference Name: ' + prefName + ', Value: ' + sub + '</p>');
+                Write('<li>');
+                Write( '<div class="description">' +
+    '<h4>' + getpublist[j].Preference_Name + '</h4>' +
+    '<div class="subscription-description">' +
+      '<p class="description-text">' + getpublist[j].Description + '</p>' +
+    '</div>' +
+  '</div>');
+             
+                // Buttons container
+              if(String(sub).toLowerCase() === "true"){
+                Write('<div class="buttons">');
+                Write('<div class="button-pair">');
+                                
+                Write('<button aria-pressed="false" class="unsubscribe" data-listid="' + getpublist[j].ListId + '">Unsubscribe</button>');
+                Write('<button aria-pressed="true" class="subscribe" data-listid="' + getpublist[j].ListId + '">Subscribed</button>');
+
+                Write('</div>');
+                Write('</div>'); 
+              }
+              else{
+                Write('<div class="buttons">');
+                Write('<div class="button-pair">');
+                                
+                Write('<button aria-pressed="true" class="unsubscribe" data-listid="' + getpublist[j].ListId+ '">Unsubscribed</button>');
+                Write('<button aria-pressed="false" class="subscribe" data-listid="' + getpublist[j].ListId+ '">Subscribe</button>');
+
+                Write('</div>');
+                Write('</div>'); 
+              }
+
+                Write('</li>');
+            }
+
+            Write('</ul>');
+            Write('</div>'); 
+            Write('</details>');
+          
+        }
+      var arrayString = Stringify(allPrefs);
+            var safeString = arrayString.replace(/"/g, '&quot;');
+
+        Write('<div id="hidden-pref-array" data-pl="' + safeString + '" style="display:none;"></div>');
+    } else {
+        Write('<p>No subscription data found.</p>');
+    }
+                                              </script>
+                                            </div>
+                                        </div>
+                                        </div>
+                                    </dialog>
+%%[
+SET @row = LookupRows("MCPM_SubscriberData", "SubscriberKey", @SubscriberKey)
+
+IF RowCount(@row) > 0 THEN
+  SET @data = Row(@row, 1)
+  SET @DeleteMyData = Field(@data, "DeleteMyData")
+  SET @DoNotProfile = Field(@data, "DoNotProfile")
+  SET @DoNotMarket = Field(@data, "DoNotMarket")
+  SET @DoNotTrack = Field(@data, "DoNotTrack")
+  SET @DoNotProcess = Field(@data, "DoNotProcess")
+ELSE
+  SET @DeleteMyData = "False"
+  SET @DoNotProfile = "False"
+  SET @DoNotMarket = "False"
+  SET @DoNotTrack = "False"
+  SET @DoNotProcess = "False"
+ENDIF
+]%%
+
+<dialog id="advanced-options-modal" role="dialog" aria-modal="true" aria-label="Advanced Options Dialog" tabindex="-1" class="advanced-modal">                                         
+  <div class="dialog-toolbar">
+     <div class="modalspinnercontainer">
+                                              <div
+                                                class="modalspinner">
+                                              </div>
+                                          </div>
+    <h2>Advanced Subscription Options</h2>
+    <button class="close-button" id="advanced-options-close" type="button"><span class="close-icon">&times;</span></button>
+  </div>
+
+  <div class="dialog-content">
+    <form id="advanced-options-form" action="#">
+      <div class="frequency-option">
+        <label class="switch">
+          <input type="checkbox" id="delete" value="DeleteMyData" %%[IF @DeleteMyData == "True" THEN]%%checked%%[ENDIF]%% >
+          <span>Delete My Data</span>
+           </label>
+          <div class="subscription-description">
+          <p style="margin-top: 0px;">
+            Permanently removes your personal data from Salesforce Marketing Cloud. This action is irreversible and stops all future communications.</p>
+          </div>
+       
+      </div>
+      <div class="frequency-option">
+        <label class="switch">
+          <input type="checkbox" id="profile" value="DoNotProfile" %%[IF @DoNotProfile == "True" THEN]%%checked%%[ENDIF]%% >
+          <span>Do Not Profile</span>
+           </label>
+          <div class="subscription-description">
+          <p style="margin-top: 0px;">
+            Prevent the use of your data for profiling purposes. This stops the system from analyzing your behavior or preferences to make automated decisions or build a personal profile.
+          </p>
+          </div>
+       
+      </div>
+      <div class="frequency-option">
+        <label class="switch">
+          <input type="checkbox" id="market" value="DoNotMarket" %%[IF @DoNotMarket == "True" THEN]%%checked%%[ENDIF]%% >
+          <span>Do Not Market</span>
+           </label>
+          <div class="subscription-description">
+          <p style="margin-top: 0px;">
+            Opt out of all marketing communications. You will no longer receive promotional emails, messages, or marketing content from us.
+          </p>
+          </div>
+       
+      </div>
+      <div class="frequency-option">
+        <label class="switch">
+          <input type="checkbox" id="track" value="DoNotTrack" %%[IF @DoNotTrack == "True" THEN]%%checked%%[ENDIF]%% >
+          <span>Do Not Track</span>
+          </label>
+          <div class="subscription-description">
+          <p style="margin-top: 0px;">
+            Restrict the tracking of your online or offline activities. This setting prevents the collection of data about your behavior, such as website visits, app usage, or interaction history.
+          </p>
+          </div>
+        
+      </div>
+      <div class="frequency-option">
+        <label class="switch">
+          <input type="checkbox" id="process" value="DoNotProcess" %%[IF @DoNotProcess == "True" THEN]%%checked%%[ENDIF]%% >
+          <span>Do Not Process</span>
+          </label>
+          <div class="subscription-description">
+          <p style="margin-top: 0px;">
+            Restrict the use of your personal data for any form of processing. This means your information will not be analyzed, shared, or used for any operational or business purposes.
+          </p>
+          </div>
+        
+      </div>
+    </form>
+  </div>
+
+  <div class="dialog-actions">
+    <button class="dialog-confirm red" id="advanced-options-save" type="button">Save</button>
+    <button class="dialog-cancel medium-gray" id="advanced-options-cancel" type="button">Cancel</button>
+  </div>
+</dialog>
+
+
+                                    
+       
+                                    <div class="subscription-category">
+%%[
+VAR @MID, @subRows, @rowCount, @i
+VAR @Preference_Name, @Status, @Description, @ListId, @row, @lowerStatus
+
+SET @MID = @userId
+
+IF NOT EMPTY(@MID) THEN 
+  SET @subRows = LookupOrderedRows("MCPM_PreferenceDE", 0, "TrimmedPreferences ASC", "MID", @MID,"Status","True")
+  SET @rowCount = RowCount(@subRows)
+
+  IF @rowCount > 0 THEN
+    FOR @i = 1 TO @rowCount DO
+
+      SET @row = Row(@subRows, @i)
+      SET @Preference_Name = Field(@row, "TrimmedPreferences")
+      SET @Status = Field(@row, "Status")
+      SET @Description = Field(@row, "Description")
+      SET @ListId = Field(@row, "ListId")
+      SET @lowerStatus = Lookup("MCPMMS", @Preference_Name, "Key", @SubscriberKey)
+      SET @PREFNAME = Field(@row, "Preference_Name")
+]%% 
+        
+                                        <ul class="subscription-list">
+                                            <li>
+                                                <div class="description">
+                                                    <h4>%%=v(@PREFNAME)=%%</h4>
+                                                  <div class="subscription-description">
+                                                  <p class="description-text"> %%=v(@Description)=%% </p>
+                                                  </div>
+                                                </div>
+                                                <div class="buttons">
+                                                      <div class="button-pair">
+                                                        %%[ IF @lowerStatus == "True" THEN ]%%
+                                                        <button aria-pressed="false" class="unsubscribe" data-listid="%%=v(@ListId)=%%">Unsubscribe</button>
+                                                        <button aria-pressed="true" class="subscribe" data-listid="%%=v(@ListId)=%%">Subscribed</button>
+                                                        %%[ ELSE ]%%
+                                                        <button aria-pressed="true" class="unsubscribe" data-listid="%%=v(@ListId)=%%">Unsubscribed</button>
+                                                        <button aria-pressed="false" class="subscribe" data-listid="%%=v(@ListId)=%%">Subscribe</button>
+                                                        %%[ ENDIF ]%%
+                                                     </div>
+                                                </div>
+                                            </li>
+                                        </ul>
+%%[
+    NEXT @i
+  ELSE
+]%%
+  <p>No Active Preferences found for MID: %%=v(@MID)=%%</p>
+%%[ 
+  ENDIF 
+ELSE 
+]%%
+  <p>MID is null</p>
+%%[ 
+ENDIF 
+]%%
+                                    </div>
+             
+             
+                                </div>
+                            </div>
+                        </div>
+                            
+                            <footer class="article-footer full-window">
+                                <div class="container">
+                                    <p>If you want to manage all communication subscriptions and update advance options.</p>
+                                    <div class="footer-button-row extra-options">
+                                        <div class="left-buttons">
+                                            <div class="button-actions">
+                                                <button id="show-all-button" class="tab-button">Show All Subscriptions</button>
+                                            </div>
+                                            <div class="advance">
+                                                <button id="advanced-options-btn" class="button-advance" type="button">Advanced Options</button>
+                                            </div>
+                                        </div>
+                                        <div class="right-buttons">
+                                            <div class="bu-button">
+                                                <button id="unsubscribe-bu-btn" class="button-unsubscribe-bu red">Unsubscribe from %%=v(@Buname)=%%</button>
+                                            </div>
+                                            <div class="right-button">
+                                                <button id="unsubscribe-all-btn" class="button-unsubscribe-all red">Unsubscribe from All</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </footer>
+
+                        <button class="back-to-top red floating" data-target="#main">Back to Top</button>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer id="site-footer" class="band padded dark small" aria-label="Site Footer">
+        <div class="container">
+            <div class="layout">
+                <ul>
+                    <li> ©2025 Icreon. All rights reserved</li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+   <!-- Dedicated Modal for BU -->
+        <dialog id="modal-bu" class="ui-modal inline-close" aria-modal="true" aria-label="BU Modal" tabindex="-1">
+                                         <div class="modalspinnercontainer">
+                                              <div
+                                                class="modalspinner">
+                                              </div>
+                                          </div>
+        <div class="dialog-toolbar">
+            <h2>Please Confirm</h2>
+            <button class="dialog-close red" type="button"><span class="close-icon">&times;</span></button>
+        </div>
+        <div class="container">
+            <div class="dialog-content">
+            <p class="intro">You're about to unsubscribe from all communications of this Business Unit.</p>
+            </div>
+            <div class="dialog-actions">
+            <button id="confirm-bu-unsubscribe" class="dialog-confirm red" type="button">Unsubscribe</button>
+            <button class="dialog-cancel medium-gray" type="button">Cancel</button>
+            </div>
+        </div>
+        </dialog>
+
+    <dialog id="modal" role="dialog" aria-modal="true" aria-label="Dialog" tabindex="-1" class="ui-modal inline-close">
+                                          <div class="modalspinnercontainer">
+                                              <div
+                                                class="modalspinner">
+                                              </div>
+                                          </div>
+            <div class="dialog-toolbar">
+            <h2>Please Confirm</h2>
+            <button class="dialog-close red"><span class="close-icon">&times;</span></button>
+            </div>
+            <div class="container">
+            <div class="dialog-content">
+                <p class="intro">You're about to unsubscribe from all communications.</p>
+            </div>
+            <div class="dialog-actions">
+                <button id="confirm-unsubscribe" class="dialog-confirm red">Unsubscribe</button>
+                <button class="dialog-cancel medium-gray">Cancel</button>
+            </div>
+        </div>
+    </dialog>
+
+  <script src="https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/lthi4nbxrty"> </script>
+</body>
+</html>

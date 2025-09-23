@@ -1,0 +1,217 @@
+<script runat="server">
+  
+ Platform.Load("Core", "1");
+  //var api = new Script.Util.WSProxy();
+  
+  //var fetchData = '[{"Name" : "TestBUPBL", "BUID" : "514036154", "description" :"Desc","ListId" : ""}]';
+  
+  var fetchData = Platform.Request.GetPostData();  
+ // Platform.Response.Write("####FETCH DATA: "+ fetchData+"<br>");
+  var jsonData = Platform.Function.ParseJSON(fetchData);
+  //Platform.Response.Write("####JSON DATA: "+Stringify(jsonData)+ "<br>");
+  var ListNameRetrieved;
+  var SoapCreatePbList;
+
+    //Write("Hello calling from SOAP Request");
+    
+  if(jsonData && jsonData.length > 0)
+  {
+    
+    var CK = "DC4817C2-B28E-4C5E-B3C3-127006306F4E"; 
+    
+    var ConfigDE = DataExtension.Init(CK);
+    var ConfigDERecords = ConfigDE.Rows.Retrieve();
+    var ConfigFirstRec = ConfigDERecords[0];
+    
+    //Platform.Response.Write("Configuration DE first Record: "+Stringify(ConfigFirstRec));
+    var clientId = ConfigFirstRec.ClientId;
+    var clientSecret = ConfigFirstRec.ClientSecret;
+    var authBaseUrl = ConfigFirstRec.AuthenticationBaseURI+'v2/token';
+    
+    //Platform.Response.Write("ClientID: "+Stringify(clientId));
+   // Platform.Response.Write("clientSecret: "+Stringify(clientSecret));
+    //Platform.Response.Write("authBaseUrl: "+Stringify(authBaseUrl));
+
+   // var soapEndpoint = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.soap.marketingcloudapis.com/Service.asmx";
+    var soapUrl;
+    //var clientId = "rbrze0z2mipy0mzbpiopd3ex";
+   // var clientSecret = "4rtZXF0w7VZejI4OYCVB272w";
+   // var authBaseUrl = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.auth.marketingcloudapis.com/v2/token";
+    var accessToken;
+    
+    
+    for(var i = 0; i < jsonData.length; i++){
+      
+      var listItem = jsonData[i];
+      var PbListId =  listItem.ListId;
+      var PBlistName = listItem.pbname;
+      var mid = listItem.BUID;
+      var subKey = listItem.Key;
+      var email = listItem.EmailAddress;
+      var statusVal = listItem.status;
+      
+      if(statusVal == "true")
+      {
+        statusVal = "Active";
+        
+      }else
+      {
+      
+         statusVal = "Unsubscribed";
+      }//statusVal == "true"
+        
+      
+      
+     // Platform.Response.Write("####ListName: "+Stringify(PBlistName)+"<br>");
+      //Platform.Response.Write("####PBlistID: "+Stringify(PBlistID)+"<br>");
+     // Platform.Response.Write("####MID: "+Stringify(mid)+"<br>");
+     /// Platform.Response.Write("####subKey: "+Stringify(subKey)+"<br>");
+     // Platform.Response.Write("####email: "+Stringify(email)+"<br>");
+     // Platform.Response.Write("####statusVal: "+Stringify(statusVal)+"<br>");
+      
+
+      var payload = {
+        "grant_type": "client_credentials",
+        "client_id": clientId,
+        "client_secret": clientSecret,
+        "account_id": mid
+      }; // payloadx`
+      
+      
+
+    var contentType = "application/json";
+    var accessTokenResponse = HTTP.Post(authBaseUrl, contentType, Stringify(payload));
+
+    if (accessTokenResponse.StatusCode == 200) {
+
+      var result = Platform.Function.ParseJSON(accessTokenResponse.Response[0]);
+      accessToken = result.access_token;
+      soapUrl = result.soap_instance_url;
+     // Platform.Response.Write("####Access Token: " + accessToken +"<br>");
+     // Platform.Response.Write("####SOAP URI: " + soapUrl +"<br>");
+      
+    } else {
+      Platform.Response.Write('{"status":"500"}');
+      return;
+     // Platform.Response.Write(accessTokenResponse.Response[0]);
+    } // else of accesstoken
+    
+    var soapEndpoint = soapUrl + "Service.asmx";
+      
+   //Platform.Response.Write("SoapEndPoint: "+Stringify(soapEndpoint));
+      
+     //RUN AMSCRIPT to retrieve PB LIST
+    var retrievePBList = '';
+
+    retrievePBList += '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"  ';
+    retrievePBList += 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ';
+    retrievePBList += 'xmlns:xsd="http://www.w3.org/2001/XMLSchema">';
+    retrievePBList += '<soapenv:Header>';
+    retrievePBList += '<fueloauth>'+accessToken+'</fueloauth>';
+    retrievePBList += '</soapenv:Header>';
+    retrievePBList += '<soapenv:Body>'
+    retrievePBList += '<RetrieveRequestMsg xmlns="http://exacttarget.com/wsdl/partnerAPI">';
+    retrievePBList += '<RetrieveRequest>';
+    retrievePBList += '<ObjectType>List</ObjectType>';
+    retrievePBList += '<Properties>ListName</Properties>';
+    retrievePBList += '<Properties>ListClassification</Properties>';
+    retrievePBList += '<Filter xsi:type="SimpleFilterPart">';
+    retrievePBList += '<Property>ID</Property>';
+    retrievePBList += '<SimpleOperator>equals</SimpleOperator>'; 
+    retrievePBList += '<Value>'+PbListId+'</Value>';
+    retrievePBList += '</Filter>';
+    retrievePBList += '</RetrieveRequest>';
+    retrievePBList += '</RetrieveRequestMsg>';
+    retrievePBList += '</soapenv:Body>';
+    retrievePBList += '</soapenv:Envelope>';
+
+    //Platform.Response.Write(" Retrieved SOAP Payload:" + retrievePBList + "<br>");
+
+    try{
+      var contentType = "text/xml"; 
+      var responseBody = HTTP.Post(soapEndpoint, contentType , retrievePBList, ["SOAPAction"], ["Retrieve"]);
+      //Platform.Response.Write("<pre> Response Body: " +Stringify(responseBody)+ "</pre>");
+      var Retrievebody = responseBody.Response[0];
+     // Platform.Response.Write("body: "+Stringify(Retrievebody) + "<br><br>");
+
+      //match the publication list value from retrieve payload
+      var matchResult = Retrievebody.match(/<ListName>(.*?)<\/ListName>/i);
+     ListNameRetrieved = matchResult && matchResult[1] ? matchResult[1] : null;
+    // Platform.Response.Write("ListNameRetrieved is matched:  " +Stringify(ListNameRetrieved) + "</br>");
+
+      
+    } //try1
+    catch(e) {
+      Write('{"status":"500"}');
+    } //catch1
+        
+    if(ListNameRetrieved){
+          
+          //RUN AMSCRIPT to create/Update subscriber
+      var SoapCreatePbList ='';
+          
+      SoapCreatePbList += '<s:Envelope ';
+      SoapCreatePbList += 'xmlns:s="http://www.w3.org/2003/05/soap-envelope" ';
+      SoapCreatePbList += 'xmlns:a="http://schemas.xmlsoap.org/ws/2004/08/addressing" ';
+      SoapCreatePbList += 'xmlns:u="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">';
+      SoapCreatePbList += '<s:Header>';
+      SoapCreatePbList += '<a:Action s:mustUnderstand="1">Create</a:Action>';
+      SoapCreatePbList += '<a:To s:mustUnderstand="1">';
+      SoapCreatePbList +=  soapEndpoint;
+      SoapCreatePbList += '</a:To>';   
+      SoapCreatePbList += '<fueloauth xmlns="http://exacttarget.com">'+accessToken+'</fueloauth>';
+      SoapCreatePbList += '</s:Header>';
+      SoapCreatePbList += '<s:Body ';
+      SoapCreatePbList += 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ';
+      SoapCreatePbList += 'xmlns:xsd="http://www.w3.org/2001/XMLSchema">';         
+      SoapCreatePbList += '<CreateRequest xmlns="http://exacttarget.com/wsdl/partnerAPI">';
+      SoapCreatePbList += '<Options>';
+      SoapCreatePbList += '<SaveOptions>';
+      SoapCreatePbList += '<SaveOption>';
+      SoapCreatePbList += '<PropertyName>*</PropertyName>';
+      SoapCreatePbList += '<SaveAction>UpdateAdd</SaveAction>';
+      SoapCreatePbList += '</SaveOption>';
+      SoapCreatePbList += '</SaveOptions>';
+      SoapCreatePbList += '</Options>';
+      SoapCreatePbList += '<Objects xsi:type="Subscriber">';
+      SoapCreatePbList += '<PartnerKey xsi:nil="true"/>';
+      SoapCreatePbList += '<ObjectID xsi:nil="true"/>';
+      SoapCreatePbList += '<EmailAddress>'+email+'</EmailAddress>';
+      SoapCreatePbList += '<CustomerKey>'+subKey+'</CustomerKey>';
+      SoapCreatePbList += '<Lists>';
+      SoapCreatePbList += '<ID>'+PbListId+'</ID>';
+      SoapCreatePbList += '<Status>'+statusVal+'</Status>';   
+      SoapCreatePbList += '</Lists>';
+      SoapCreatePbList += '</Objects>';
+      SoapCreatePbList += '</CreateRequest>';
+      SoapCreatePbList += '</s:Body>';
+      SoapCreatePbList +='</s:Envelope>';
+          
+    // Platform.Response.Write("<pre>SOAP Create/Update Payload:<br>" + Stringify(SoapCreatePbList) + "</pre>");
+ 
+  try{
+      var contentType = "text/xml"; 
+      var Creatresponse = HTTP.Post(soapEndpoint, contentType , SoapCreatePbList, ["SOAPAction"], ["Create"]);
+     Write('{"status":"200"}');
+      
+      
+    } //try2
+    catch(e) {
+      Write('{"status":"500"}');
+    } //catch2
+        
+  }else{
+          Write('{"status":"500"}');
+} // else of (ListNameRetrieved != '' || ListNameRetrieved != null || ListNameRetrieved != undefined)
+
+
+}//for loop
+ 
+  }else{
+  
+    Write('{"status":"500"}');
+  
+  } //jsonData && jsonData.length > 0)
+  
+  
+</script>

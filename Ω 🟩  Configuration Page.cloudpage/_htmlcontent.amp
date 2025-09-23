@@ -1,0 +1,386 @@
+%%[
+
+SET @submitted              = RequestParameter("submitted")
+SET @ClientId               = Trim(RequestParameter("ClientId"))
+SET @ClientSecret           = Trim(RequestParameter("ClientSecret"))
+SET @AuthenticationBaseURI = Trim(RequestParameter("AuthenticationBaseURI"))
+SET @status                 = "none"
+
+/* Lookup for record where Status = 'Active' */
+SET @rows = LookupRows("Configuration DE", "Status", "Active")
+SET @recordExists = RowCount(@rows)
+SET @hasRecord = IIF(@recordExists > 0, "true", "false")
+
+IF @recordExists > 0 THEN
+  SET @row = Row(@rows, 1)
+  SET @storedClientId = Field(@row, "ClientId")
+  SET @storedClientSecret = Field(@row, "ClientSecret")
+  SET @storedAuthBaseURI = Field(@row, "AuthenticationBaseURI")
+ENDIF
+
+IF @submitted == "true" THEN
+  IF Empty(@ClientId) OR Empty(@ClientSecret) OR Empty(@AuthenticationBaseURI) THEN
+    SET @status = "required"
+  ELSEIF @recordExists > 0 THEN
+    /* Update existing record */
+    UpdateDE("Configuration DE", 1,
+      "Status", "Active",
+      "ClientId", @ClientId,
+      "ClientSecret", @ClientSecret,
+      "AuthenticationBaseURI", @AuthenticationBaseURI
+    )
+    SET @storedClientId = @ClientId
+    SET @storedClientSecret = @ClientSecret
+    SET @storedAuthBaseURI = @AuthenticationBaseURI
+    SET @status = "updated"
+  ELSE
+    /* Insert first record with default Status = Active */
+    InsertData("Configuration DE",
+      "ClientId", @ClientId,
+      "ClientSecret", @ClientSecret,
+      "AuthenticationBaseURI", @AuthenticationBaseURI,
+      "Status", "Active"
+    )
+    SET @storedClientId = @ClientId
+    SET @storedClientSecret = @ClientSecret
+    SET @storedAuthBaseURI = @AuthenticationBaseURI
+    SET @status = "success"
+  ENDIF
+ENDIF
+
+]%%
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SFMC Configuration</title>
+  <style>
+    
+    * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+    
+    html, body {
+  height: 100%;
+  font-family: sans-serif;
+  background: #f4f4f4;
+}
+
+   body {
+
+  display: flex;
+  flex-direction: column;
+ /* min-height: 100vh;
+  overflow: hidden; */  /* Prevent scroll */
+}
+   h2 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+ .container {
+  background: #fff;
+  padding: 25px 25px 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+}
+    .form-group {
+  margin-bottom: 15px;
+}
+
+    label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 5px;
+}
+
+    input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+   button {
+  margin-top: 10px;
+  padding: 10px;
+  font-weight: bold;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.submit-btn {
+   background-color: #667eea;
+  color: white;
+}
+
+.edit-btn {
+  background-color: #f4f4f4;
+  color: #333;
+  border: 1px solid #ccc;
+}
+
+.form-toast {
+  display: none;
+  margin-bottom: 20px;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.form-toast.success {
+  background: #d4edda;
+  color: #155724;
+}
+
+.form-toast.error {
+  background: #f8d7da;
+  color: #721c24;
+}
+    
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+  .footer {
+  height: 50px;
+  background: #e3e7e9;
+  color: #333;
+  font-size: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-top: 1px solid #ccc;
+}
+  .header {
+  height: 60px;
+  padding: 10px 20px;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ddd;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+    }
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #fff;
+      border-top: 2px solid #007bff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .overlay-spinner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(255, 255, 255, 0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .lds-ring {
+      display: inline-block;
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+    .lds-ring div {
+      box-sizing: border-box;
+      display: block;
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      margin: 8px;
+      border: 6px solid #0070d2;
+      border-radius: 50%;
+      animation: lds-ring 1.2s linear infinite;
+      border-color: #0070d2 transparent transparent transparent;
+    }
+    .lds-ring div:nth-child(1) { animation-delay: -0.45s; }
+    .lds-ring div:nth-child(2) { animation-delay: -0.3s; }
+    .lds-ring div:nth-child(3) { animation-delay: -0.15s; }
+    @keyframes lds-ring {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .spinner-inline {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #007bff;
+      border-top: 2px solid white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <a href="https://www.icreon.com/">
+      <img src="https://image.s11.sfmc-content.com/lib/fe3211717164077b741174/m/1/93f79ca5-1fe1-46f1-abb7-f588a42fa7da.png" alt="Icreon" width="200" height="37">
+    </a>
+  </div>
+</div>
+  
+<div class="main">
+<div class="container">
+  <div id="formToast" class="form-toast"></div>
+  <h2>SFMC Configuration</h2>
+  <form id="configForm" method="post" action="">
+    <input type="hidden" name="submitted" value="true" />
+    <div class="form-group">
+      <label for="ClientId">Client ID</label>
+      <input type="password" id="ClientId" name="ClientId" value="%%=v(@storedClientId)=%%" %%[IF @hasRecord == "true" THEN]%%disabled%%[ENDIF]%% required />
+    </div>
+    <div class="form-group">
+      <label for="ClientSecret">Client Secret</label>
+      <input type="password" id="ClientSecret" name="ClientSecret" value="%%=v(@storedClientSecret)=%%" %%[IF @hasRecord == "true" THEN]%%disabled%%[ENDIF]%% required />
+    </div>
+    <div class="form-group">
+      <label for="AuthenticationBaseURI">Authentication Base URI</label>
+      <input type="text" id="AuthenticationBaseURI" name="AuthenticationBaseURI" value="%%=v(@storedAuthBaseURI)=%%" %%[IF @hasRecord == "true" THEN]%%disabled%%[ENDIF]%% required />
+    </div>
+    <div class="button-group">
+      <button type="button" id="editBtn" class="edit-btn">
+        <span class="edit-text">Edit</span>
+        <span class="spinner-inline" id="editSpinner" style="display: none;"></span>
+      </button>
+      <button type="button" id="cancelBtn" class="edit-btn" style="display: none;">Cancel</button>
+      <button type="submit" id="saveBtn" class="submit-btn" %%[IF @hasRecord == "true" THEN]%%disabled%%[ENDIF]%%>
+        <span class="btn-text">Save</span>
+        <span class="spinner" style="display: none;"></span>
+      </button>
+    </div>
+  </form>
+  
+</div>
+  </div>
+  
+  <div class="footer">
+  &copy; 2025 Icreon. All rights reserved.
+</div>
+
+<!-- Full-page overlay spinner -->
+<div id="overlaySpinner" class="overlay-spinner" style="display: none;">
+  <div class="lds-ring"><div></div><div></div><div></div><div></div></div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    function showToast(type, message) {
+      const toast = document.getElementById("formToast");
+      toast.className = `form-toast ${type}`;
+      toast.textContent = message;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 3000);
+    }
+
+    const status = "%%=v(@status)=%%";
+    const form = document.getElementById("configForm");
+    const clientId = document.getElementById("ClientId");
+    const clientSecret = document.getElementById("ClientSecret");
+    const authURI = document.getElementById("AuthenticationBaseURI");
+    const saveBtn = document.getElementById("saveBtn");
+    const spinner = saveBtn.querySelector(".spinner");
+    const btnText = saveBtn.querySelector(".btn-text");
+    const editBtn = document.getElementById("editBtn");
+    const editText = editBtn.querySelector(".edit-text");
+    const editSpinner = document.getElementById("editSpinner");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const overlaySpinner = document.getElementById("overlaySpinner");
+
+    const originalValues = {
+      clientId: clientId.value,
+      clientSecret: clientSecret.value,
+      authURI: authURI.value
+    };
+
+    if (status === "success" || status === "updated") {
+      showToast("success", status === "success" ? " Configuration saved successfully." : " Configuration updated successfully.");
+      clientId.disabled = true;
+      clientSecret.disabled = true;
+      authURI.disabled = true;
+      saveBtn.disabled = true;
+      editBtn.style.display = "block";
+      cancelBtn.style.display = "none";
+      setTimeout(() => { window.location.href = window.location.pathname; }, 2000);
+    }
+
+    if (form) {
+      form.addEventListener("submit", function () {
+        saveBtn.disabled = true;
+        spinner.style.display = "inline-block";
+        btnText.style.display = "none";
+        overlaySpinner.style.display = "flex";
+      });
+    }
+
+    if (editBtn) {
+      editBtn.addEventListener("click", function () {
+        overlaySpinner.style.display = "flex";
+        setTimeout(() => {
+          clientId.disabled = false;
+          clientSecret.disabled = false;
+          authURI.disabled = false;
+          saveBtn.disabled = false;
+          cancelBtn.style.display = "inline-block";
+          editBtn.style.display = "none";
+          overlaySpinner.style.display = "none";
+        }, 500);
+      });
+    }
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", function () {
+        clientId.value = originalValues.clientId;
+        clientSecret.value = originalValues.clientSecret;
+        authURI.value = originalValues.authURI;
+        clientId.disabled = true;
+        clientSecret.disabled = true;
+        authURI.disabled = true;
+        saveBtn.disabled = true;
+        cancelBtn.style.display = "none";
+        editBtn.style.display = "inline-block";
+      });
+    }
+  });
+</script>
+
+</body>
+</html>
+
+

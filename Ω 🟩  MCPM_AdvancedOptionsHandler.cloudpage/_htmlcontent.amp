@@ -1,0 +1,103 @@
+<script runat="server">
+Platform.Load("Core", "1.1");
+
+// Set response headers
+Platform.Response.SetResponseHeader("Content-Type", "application/json");
+Platform.Response.SetResponseHeader("Access-Control-Allow-Origin", "*");
+Platform.Response.SetResponseHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
+Platform.Response.SetResponseHeader("Access-Control-Allow-Headers", "Content-Type");
+
+try {
+    var jsonPost = Platform.Request.GetPostData();
+
+    if (!jsonPost) throw new Error("No request body received");
+
+    var data = Platform.Function.ParseJSON(jsonPost);
+    var subscriberKey = data.SubscriberKey;
+
+    if (!subscriberKey) throw new Error("SubscriberKey is required");
+
+    // Normalize checkbox values to "True"/"False" strings
+    var deleteMyData   = data.DeleteMyData ? "True" : "False";
+    var doNotProfile   = data.DoNotProfile ? "True" : "False";
+    var doNotMarket    = data.DoNotMarket ? "True" : "False";
+    var doNotTrack     = data.DoNotTrack ? "True" : "False";
+    var doNotProcess   = data.DoNotProcess ? "True" : "False";
+
+    // Update Data Extension
+    var updateResult = Platform.Function.UpdateData(
+        "MCPM_SubscriberData",
+        ["SubscriberKey"],
+        [subscriberKey],
+        ["DeleteMyData", "DoNotProfile", "DoNotMarket", "DoNotTrack", "DoNotProcess"],
+        [deleteMyData, doNotProfile, doNotMarket, doNotTrack, doNotProcess]
+    );
+
+    var deleteResult = null;
+
+    // If DeleteMyData is true, call DeleteContact API
+    if (deleteMyData === "True") {
+        var tokenPayload = {
+            "grant_type": "client_credentials",
+            "client_id": "rbrze0z2mipy0mzbpiopd3ex",
+            "client_secret": "4rtZXF0w7VZejI4OYCVB272w",
+            "account_id": "110007204"
+        };
+
+        var tokenResult = HTTP.Post(
+            "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.auth.marketingcloudapis.com/v2/token",
+            "application/json",
+            Stringify(tokenPayload)
+        );
+
+        function extractFirstJSON(str) {
+            var first = str.indexOf("{");
+            var last = str.lastIndexOf("}");
+            if (first !== -1 && last !== -1) {
+                return Platform.Function.ParseJSON(str.substring(first, last + 1));
+            } else {
+                throw new Error("Token response is not valid JSON");
+            }
+        }
+
+        var tokenResponse = extractFirstJSON(tokenResult.Response[0]);
+        var token = tokenResponse.access_token;
+
+        var deletePayload = {
+            values: [subscriberKey],
+            DeleteOperationType: "ContactAndAttributes"
+        };
+
+        var headerNames = ["Authorization"];
+        var headerValues = ["Bearer " + token];
+
+        deleteResult = HTTP.Post(
+            "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.rest.marketingcloudapis.com/contacts/v1/contacts/actions/delete?type=keys",
+            "application/json",
+            Stringify(deletePayload),
+            headerNames,
+            headerValues
+        );
+
+        // Optional: Log response
+        // Write("Delete Response: " + deleteResult.Response[0]);
+    }
+
+    // Send success response
+    var response = {
+        success: true,
+        message: "Preferences updated successfully",
+        deleted: deleteMyData === "True"
+    };
+
+    Write(Stringify(response));
+
+} catch (e) {
+    var errorMessage = e.message || "Unexpected error";
+    var errorResponse = {
+        success: false,
+        message: errorMessage
+    };
+    Write(Stringify(errorResponse));
+}
+</script>

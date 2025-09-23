@@ -1,0 +1,67 @@
+<script runat="server">
+Platform.Load("Core", "1.1");
+
+// Set headers
+Platform.Response.SetResponseHeader("Content-Type", "application/json");
+Platform.Response.SetResponseHeader("Access-Control-Allow-Origin", "*");
+Platform.Response.SetResponseHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
+Platform.Response.SetResponseHeader("Access-Control-Allow-Headers", "Content-Type");
+
+try {
+    if (Platform.Request.Method == "OPTIONS") return;
+
+    var jsonPost = Platform.Request.GetPostData();
+    if (!jsonPost) throw new Error("No request body received");
+
+    var data = Platform.Function.ParseJSON(jsonPost);
+    var subscriberKey = data.SubscriberKey;
+    var firstName = data.FirstName || "";
+    var lastName = data.LastName || "";
+    var email = data.Email || "";
+    var phone = data.Phone || "";
+
+    if (!subscriberKey) throw new Error("SubscriberKey is required");
+
+    var rows = Platform.Function.LookupRows("MCPM_SubscriberData", "SubscriberKey", subscriberKey);
+    var updateResult;
+
+    if (rows && rows.length > 0) {
+        updateResult = Platform.Function.UpdateData(
+            "MCPM_SubscriberData",
+            ["SubscriberKey"],
+            [subscriberKey],
+            ["FirstName", "LastName", "Email", "Phone"],
+            [firstName, lastName, email, phone]
+        );
+    } else {
+        updateResult = Platform.Function.InsertData(
+            "MCPM_SubscriberData",
+            ["SubscriberKey", "FirstName", "LastName", "Email", "Phone"],
+            [subscriberKey, firstName, lastName, email, phone]
+        );
+    }
+
+    var response = {
+        success: true,
+        message: "Data updated successfully",
+        debug: {
+            subscriberKey: subscriberKey,
+            operation: rows && rows.length > 0 ? "update" : "insert",
+            recordCount: rows ? rows.length : 0
+        }
+    };
+
+    Write(Stringify(response));
+
+} catch (e) {
+    var errorResponse = {
+        success: false,
+        message: e.message || "An unknown error occurred",
+        debug: {
+            error: e.toString()
+        }
+    };
+
+    Write(Stringify(errorResponse));
+}
+</script>

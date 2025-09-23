@@ -1,0 +1,106 @@
+<script runat="server">
+Platform.Load("core", "1");
+
+try {
+    var fetchData = Platform.Request.GetPostData();
+    var jsonData = Platform.Function.ParseJSON(fetchData);
+
+    var De = DataExtension.Init("MCPM-MS");
+
+    if (!jsonData || jsonData.length === 0) {
+         Write('{"status":"500"}');
+      return ;
+    }
+
+    for (var i = 0; i < jsonData.length; i++) {
+        var subscriberkey = jsonData[i].Key;
+        var pbname = jsonData[i].pbname;
+        var status = jsonData[i].status;
+        var email = jsonData[i].EmailAddress;
+
+        var getexisting = De.Rows.Retrieve({
+            Property: "Key",
+            SimpleOperator: "equals",
+            Value: subscriberkey
+        });
+
+        if(jsonData[i].flag == true){
+        var prox = new Script.Util.WSProxy();
+        var cols = ["SubscriberKey", "EmailAddress", "Status"];
+
+        var filter = {
+            LeftOperand: {
+                Property: "SubscriberKey",
+                SimpleOperator: "equals",
+                Value: subscriberkey
+            },
+            LogicalOperator: "OR",
+            RightOperand: {
+                Property: "EmailAddress",
+                SimpleOperator: "equals",
+                Value: email
+            }
+        };
+
+        var data = prox.retrieve("Subscriber", cols, filter);
+
+        if (data && data.Results && data.Results.length > 0) {
+            var subscriber = data.Results[0];
+            var currentStatus = subscriber.Status.toLowerCase();
+
+            //Write("Found subscriber: " + subscriber.SubscriberKey + ", Status: " + subscriber.Status + "<br>");
+
+            if (currentStatus === "active") {
+               // Write("User already active<br>");
+            } else {
+                var updateObj = {
+                    SubscriberKey: subscriber.SubscriberKey,
+                    EmailAddress: subscriber.EmailAddress,
+                    Status: "Active"
+                };
+
+                var updateResult = prox.updateItem("Subscriber", updateObj);
+
+                if (updateResult && updateResult.Status === "OK") {
+                    
+                } else {
+                    Write('{"status":"500"}');
+                  return ;
+                    
+                }
+            }
+        }
+      }
+
+        var fieldsToUpdate = {};
+        fieldsToUpdate[pbname] = status;
+        fieldsToUpdate["EmailID"] = email;
+        fieldsToUpdate["Key"] = subscriberkey;
+
+        if (!getexisting || getexisting.length === 0) {
+            // Insert
+            var addResult = De.Rows.Add(fieldsToUpdate);
+             Write('{"status":"200"}');
+          return ;
+        } else {
+            // Update
+            var updateResultDe = De.Rows.Update(
+                fieldsToUpdate,
+                ["Key"],
+                [subscriberkey]
+            );
+          if(updateResultDe==1){
+            Write('{"status":"200"}');
+          }
+          else{
+           Write('{"status":"500"}');
+            return;
+          }
+        }
+    }
+
+} catch (e) {
+    Write('{"status":"500"}');
+     return ;
+}
+</script>

@@ -1,0 +1,431 @@
+<script runat="server">
+
+  Platform.Load("Core", "1");
+
+
+//  var fetchData = '[{"Name" : "TestBUPBL", "BUID" : "514036154", "description" :"Desc","ListId" : ""}]';
+
+  var fetchData = Platform.Request.GetPostData();  
+  Platform.Response.Write("####FETCH DATA: "+ fetchData+"<br>");
+  var jsonData = Platform.Function.ParseJSON(fetchData);
+  //Platform.Response.Write("####JSON DATA: "+Stringify(jsonData)+ "<br>");
+  var extractedListID;
+  var extractedName;
+
+  Write("Hello calling from SOAP Request");
+
+  if(jsonData && jsonData.length > 0)
+  {
+
+    Platform.Response.Write(" || ####Json.length:  "+Stringify(jsonData.length)+"<br>");
+
+    ///fetching Configuration DE record 
+
+    var CK = "DC4817C2-B28E-4C5E-B3C3-127006306F4E"; 
+
+    var ConfigDE = DataExtension.Init(CK);
+    var ConfigDERecords = ConfigDE.Rows.Retrieve();
+
+    if (!ConfigDERecords || ConfigDERecords.length === 0) {
+      throw new Error("Configuration DE is empty or not accessible");
+
+    }
+
+    var ConfigFirstRec = ConfigDERecords[0];
+
+    Platform.Response.Write("Configuration DE first Record: "+Stringify(ConfigFirstRec));
+    var clientId = ConfigFirstRec.ClientId;
+    var clientSecret = ConfigFirstRec.ClientSecret;
+    var authBaseUrl = ConfigFirstRec.AuthenticationBaseURI+'v2/token';
+
+    Platform.Response.Write("ClientID: "+Stringify(clientId));
+    Platform.Response.Write("clientSecret: "+Stringify(clientSecret));
+    Platform.Response.Write("authBaseUrl: "+Stringify(authBaseUrl));
+
+    // var soapEndpoint = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.soap.marketingcloudapis.com/Service.asmx";
+    var soapUrl;
+    //var clientId = "rbrze0z2mipy0mzbpiopd3ex";
+    // var clientSecret = "4rtZXF0w7VZejI4OYCVB272w";
+    // var authBaseUrl = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.auth.marketingcloudapis.com/v2/token";
+    var accessToken;
+    var ListNameRetrieved;
+    var customerKey = "5F911D18-CC8E-4F9F-8485-6AD81AEFD0C7";
+    var de = DataExtension.Init(customerKey);
+    var de2 = DataExtension.Init("MCPM_PreferenceDE");
+
+
+    for(var i = 0; i < jsonData.length; i++){
+
+      var listItem = jsonData[i];
+      var PBlistID =  listItem.ListId;
+      var PBlistName = listItem.Name;
+      var desc = listItem.description;
+      var mid = listItem.BUID;
+      var statusVal = listItem.status;
+      var IdValue = listItem.id;
+        var pbnametotrim = PBlistName;
+       var deExternalKey = "0E4DBF0E-28AD-49AF-9928-3BDB978BC65B"; // External Key of the DE
+      var filter = {
+    Property: "BU_Id",
+    SimpleOperator: "equals",
+    Value: String(mid)
+};
+
+var myDE = DataExtension.Init(deExternalKey);
+var rows = myDE.Rows.Retrieve(filter);
+
+if (rows && rows.length > 0) {
+    pbnametotrim = rows[0].BU_Name+pbnametotrim;
+    Platform.Response.Write("BU Name: " + buName + "<br>");
+} else {
+    Platform.Response.Write("No matching BU_Id found in DE<br>");
+}
+     
+      
+      var cleanedPreference = pbnametotrim.replace(/[^a-zA-Z0-9]/g, "_");
+     
+
+
+
+
+      Platform.Response.Write("####ListName: "+Stringify(PBlistName)+"<br>");
+      Platform.Response.Write("####PBlistID: "+Stringify(PBlistID)+"<br>");
+      Platform.Response.Write("####DEscription: "+Stringify(desc)+"<br>");
+       Platform.Response.Write("####DEscription: "+Stringify(businsesdata)+"<br>");
+      
+      
+      Platform.Response.Write("####CleanedPreference: "+Stringify(cleanedPreference)+"<br>");
+    
+  
+       Platform.Response.Write("PrefInput in Input Tag: "+Stringify(PBlistName));
+      
+          var filter = {
+    LeftOperand: {
+        Property: "Preference_Name",
+        SimpleOperator: "equals",
+        Value: PBlistName
+    },
+    LogicalOperator: "AND",
+    RightOperand: {
+        Property: "MID",
+        SimpleOperator: "equals",
+        Value: mid
+    }
+   }; 
+      
+      
+      var validateDE = de.Rows.Retrieve(filter);
+          Platform.Response.Write("validateDE: "+Stringify(validateDE));
+      
+          var prefNameValue = validateDE[0]["Preference_Name"];
+          var  prefListId= validateDE[0]["ListId"];
+          var PrefMid = validateDE[0]["MID"];
+      Platform.Response.Write("prefNameValuessssss: "+Stringify(prefNameValue));
+      Platform.Response.Write("prefListIdsssssss: "+Stringify(prefListId));
+      Platform.Response.Write("prefMIDssssss: "+Stringify(PrefMid));
+         
+      
+     var  preferenceExist = '';
+ 
+        if(PBlistName && !PBlistID) {
+                    
+            if (validateDE.length > 0) {
+                
+            
+                if (PBlistName == prefNameValue) {
+                    var existVal = prefNameValue + " preference already exists!!!";
+                    Platform.Response.Write("existVal: "+Stringify(existVal));
+                  preferenceExist = "True";
+                  Platform.Response.Write("preferenceExist: "+Stringify(preferenceExist));
+                   return;
+                } //if (PBlistName == prefNameValue) 
+            } //if (validateDE.length > 0) 
+        } else{
+        
+              if(prefNameValue == PBlistName && prefListId != PBlistID){
+                
+                var existVal = prefNameValue + " preference already exists!!!";
+                    Platform.Response.Write("existVal: "+Stringify(existVal));
+                  preferenceExist = "True";
+                  Platform.Response.Write("preferenceExist: "+Stringify(preferenceExist));
+                   return;
+
+                
+                
+              }//if(prefNameValue2==PBlistName && prefListId!=PBlistID)
+        
+        }// else (PBlistName && !PBlistID) 
+    
+     
+      var payload = {
+        "grant_type": "client_credentials",
+        "client_id": clientId,
+        "client_secret": clientSecret,
+        "account_id": mid
+      }; // payloadx`
+
+      var contentType = "application/json";
+      var accessTokenResponse = HTTP.Post(authBaseUrl, contentType, Stringify(payload));
+
+      if (accessTokenResponse.StatusCode == 200) {
+
+        var result = Platform.Function.ParseJSON(accessTokenResponse.Response[0]);
+        accessToken = result.access_token;
+        soapUrl = result.soap_instance_url;
+        Platform.Response.Write("####Access Token: " + accessToken +"<br>");
+        Platform.Response.Write("####SOAP URI: " + soapUrl +"<br>");
+
+      } else {
+        Platform.Response.Write("####Error: " + accessTokenResponse.StatusCode + "<br>");
+        Platform.Response.Write(accessTokenResponse.Response[0]);
+      } // else of accesstoken
+
+      function getRandomNumber(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }//function getrandomnumber
+
+      var randomNumber = getRandomNumber(1, 500);
+
+      var evtDateTime = new Date().toLocaleString();
+      var actDate = Platform.Function.TreatAsContent("\%\%=FormatDate('" + evtDateTime + "','iso')=\%\%");
+      var editedDate = actDate;
+      var soapEndpoint = soapUrl + "Service.asmx";
+
+      if(PBlistID == ''||PBlistID == null || PBlistID == undefined)
+      {        
+        //we will create publication list: 
+        Platform.Response.Write("####Create PB List" +"<br>");
+        var SoapPayload = '';
+
+        //RUN AMSCRIPT to create Publication List      
+        SoapPayload += '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" ';
+        SoapPayload += 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ';
+        SoapPayload += 'xmlns:xsd="http://www.w3.org/2001/XMLSchema">';
+        SoapPayload += '<soapenv:Header>'
+        SoapPayload += '<fueloauth>'+accessToken+'</fueloauth>'
+        SoapPayload += '</soapenv:Header>'
+        SoapPayload += '<soapenv:Body>'
+        SoapPayload += '<CreateRequest xmlns="http://exacttarget.com/wsdl/partnerAPI">'
+        SoapPayload += '<Objects xsi:type="List">'
+        SoapPayload += '<ListName>' +cleanedPreference+ '</ListName>'
+        SoapPayload += '<Description>' + desc + '</Description>';
+        SoapPayload += '<Type>Public</Type>'
+        SoapPayload += '<ListClassification>PublicationList</ListClassification>';
+        SoapPayload += '</Objects>'
+        SoapPayload += '</CreateRequest>' 
+        SoapPayload += '</soapenv:Body>' 
+        SoapPayload +='</soapenv:Envelope>'
+
+        ///  Platform.Response.Write("<pre>SOAP Payload:<br>" + SoapPayload + "</pre>");
+
+        try{    
+          var contentType = "text/xml"; 
+          var CreateResponse = HTTP.Post(soapEndpoint, contentType , SoapPayload, ["SOAPAction"], ["Create"]);
+          Platform.Response.Write("<pre> ####Response Body: " + Stringify(CreateResponse) + "</pre>");
+
+          var resp = CreateResponse.Response[0];
+          Platform.Response.Write("<pre> ####resp: " + Stringify(resp) + "</pre>");
+
+          var idMatch = resp.match(/<ID>(\d+)<\/ID>/i);  // case-insensitive match
+          extractedListID = idMatch && idMatch[1] ? idMatch[1] : null;
+
+          Platform.Response.Write("<br>Extracted ID:</b> " + extractedListID + "<br>");
+
+          var nameMatch = resp.match(/<ListName>(.*?)<\/ListName>/i);
+          extractedName = nameMatch && nameMatch[1] ? nameMatch[1] : null;
+          Platform.Response.Write("<br>Extracted Name:" +extractedName + "<br>");
+
+          //Calling other cloud page to create fields and records in MCPMPreference DE
+
+          var recordPayLoad = {
+
+            "CleanedPrefName" : cleanedPreference,
+            "ListId" : extractedListID,
+            "mid" : mid,
+            "description": desc,
+            "Added_Date": actDate,
+            "Idval" : randomNumber, 
+            "status": "True",
+            "EditDate": "",
+            "PrefName": PBlistName
+
+          };//record
+
+          Write("Record Payload sent from SOAP API CLoud page to create records in Preference DE"+Stringify(recordPayLoad));
+
+          var recordArray = [];
+          recordArray.push(recordPayLoad);
+          
+
+          var url = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/rxhrmch4eom";
+          var contentType = "application/json";
+          var singlePayload = Platform.Function.Stringify(recordArray);
+          
+          
+          try {
+            var postResult = HTTP.Post(url, contentType, singlePayload);
+            Write("postResult: " + Stringify(postResult));
+          } catch (e) {
+            Write("HTTP Post Error: " + Stringify(e));
+          }
+
+        }catch(e) {
+          Write("####An error occurred during creation " + String(e));
+        } //catch
+
+      }//if(PBlistID == ''||PBlistID == null || PBlistID == undefined)
+
+      else{ 
+
+
+        Platform.Response.Write("Update PB List" +"<br>");
+
+        //RUN AMSCRIPT to retrieve PB LIST
+        var retrievePBList = '';
+
+        retrievePBList += '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"  ';
+        retrievePBList += 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ';
+        retrievePBList += 'xmlns:xsd="http://www.w3.org/2001/XMLSchema">';
+        retrievePBList += '<soapenv:Header>';
+        retrievePBList += '<fueloauth>'+accessToken+'</fueloauth>';
+        retrievePBList += '</soapenv:Header>';
+        retrievePBList += '<soapenv:Body>'
+        retrievePBList += '<RetrieveRequestMsg xmlns="http://exacttarget.com/wsdl/partnerAPI">';
+        retrievePBList += '<RetrieveRequest>';
+        retrievePBList += '<ObjectType>List</ObjectType>';
+        retrievePBList += '<Properties>ListName</Properties>';
+        retrievePBList += '<Properties>ListClassification</Properties>';
+        retrievePBList += '<Filter xsi:type="SimpleFilterPart">';
+        retrievePBList += '<Property>ID</Property>';
+        retrievePBList += '<SimpleOperator>equals</SimpleOperator>'; 
+        retrievePBList += '<Value>' +PBlistID+ '</Value>';
+        retrievePBList += '</Filter>';
+        retrievePBList += '</RetrieveRequest>';
+        retrievePBList += '</RetrieveRequestMsg>';
+        retrievePBList += '</soapenv:Body>';
+        retrievePBList += '</soapenv:Envelope>';
+
+        Platform.Response.Write(" Retrieved SOAP Payload:" + retrievePBList + "<br>");
+
+        try{
+          var contentType = "text/xml"; 
+          var responseBody = HTTP.Post(soapEndpoint, contentType , retrievePBList, ["SOAPAction"], ["Retrieve"]);
+          Platform.Response.Write("<pre> Response Body: " +Stringify(responseBody)+ "</pre>");
+          var Retrievebody = responseBody.Response[0];
+          Platform.Response.Write("body: "+Stringify(Retrievebody) + "<br><br>");
+
+          //match the publication list value from retrieve payload
+          var matchResult = Retrievebody.match(/<ListName>(.*?)<\/ListName>/i);
+          ListNameRetrieved = matchResult && matchResult[1] ? matchResult[1] : null;
+          Platform.Response.Write("ListNameRetrieved is matched:  " +Stringify(ListNameRetrieved) + "</br>");
+
+        } //try1
+        catch(e) {
+          Write("An error occurred during retrieval " + String(e) +"<br><br>");
+        } //catch1
+
+     var fetchRecord  = de2.Rows.Lookup(
+          ["Preference_Name"], 
+          [PBlistName]
+          );
+
+        var FetchedPreferenceDE = fetchRecord[0];
+        Write("FetchedPreferenceDE" +Stringify(FetchedPreferenceDE)+"<br>");     
+        var OldStatus =  fetchRecord[0].Status;
+        var OldDescription = fetchRecord[0].Description;
+        Write("OldStatus" +Stringify(OldStatus)+"<br>");
+        Write("OldDescription" +Stringify(OldDescription)+"<br>");
+
+
+        if((cleanedPreference != ListNameRetrieved) || (OldStatus != statusVal) ||(OldDescription != desc)){
+         
+            Write("UPdate Publication List"+"<br>");
+          
+          var updatePbListPayload = '';
+          updatePbListPayload += '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" ';
+          updatePbListPayload += 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">';
+          updatePbListPayload += '<soapenv:Header>';
+          updatePbListPayload += '<fueloauth>' + accessToken + '</fueloauth>';
+          updatePbListPayload += '</soapenv:Header>';
+          updatePbListPayload += '<soapenv:Body>';
+          updatePbListPayload += '<UpdateRequest xmlns="http://exacttarget.com/wsdl/partnerAPI">';
+          updatePbListPayload += '<Objects xsi:type="List">';
+          updatePbListPayload += '<ID>' + PBlistID + '</ID>'; 
+          updatePbListPayload += '<ListName>' + cleanedPreference + '</ListName>';
+          updatePbListPayload += '<Description>'+desc+'</Description>';
+          updatePbListPayload += '</Objects>';
+          updatePbListPayload += '</UpdateRequest>';
+          updatePbListPayload += '</soapenv:Body>';
+          updatePbListPayload += '</soapenv:Envelope>';
+
+          try {
+            var contentType = "text/xml";
+            var updateResponse = HTTP.Post(soapEndpoint, contentType, updatePbListPayload, ["SOAPAction"], ["Update"]);
+            Platform.Response.Write("<pre>####Update Response: " + Stringify(updateResponse) + "</pre>");  
+
+            var fetchedRow  = de2.Rows.Lookup(
+              ["TrimmedPreferences"], 
+              [ListNameRetrieved]
+            );
+
+            if (!fetchedRow || fetchedRow.length === 0) {
+              throw new Error("No matching record in Preference DE for: " + ListNameRetrieved);
+            }
+
+
+
+            var OldPreferenceName = fetchedRow[0].TrimmedPreferences;
+            Platform.Response.Write(" Old Preference_Name value from Field : "+Stringify(OldPreferenceName)+"<br>");
+
+         
+            if(OldPreferenceName)
+            {
+              var recordUpdatePayLoad = {
+
+                "CleanedPrefName" : cleanedPreference,
+                "ListId" : PBlistID,
+                "mid" : mid,
+                "description": desc,
+                "OldPrefName": OldPreferenceName,
+                "Idval": IdValue,
+                "status": statusVal,
+                "Added_Date":"",
+                "EditDate": editedDate,
+                "PrefName": PBlistName
+
+
+              };//record
+
+                var recordUpdateArray = [];
+              recordUpdateArray.push(recordUpdatePayLoad);
+
+              var TargetUrl = "https://mc-zbtgvdlwk4v8ynz-yh08qzczy.pub.sfmc-content.com/rxhrmch4eom";
+              var contentType1 = "application/json";
+              var singleUpdatePayload = Platform.Function.Stringify(recordUpdateArray);
+
+              var UpdatePostResult = HTTP.Post(TargetUrl, contentType1, singleUpdatePayload);
+
+              Write("UpdatePostResult:  "+Stringify(UpdatePostResult));
+            } //if(OldPreferenceName) 
+
+          } catch (e) {
+            Platform.Response.Write("####An error occurred during update: " + String(e));
+          } // catch
+        }// if of updateListName != ListNameRetrieved
+        else{    
+          Platform.Response.Write("####Sorry the list cannot be updated!!" +"<br>");
+        } // else of updateListName != ListNameRetrieved   
+       
+      } //else of (PBlistID == ''||PBlistID == null || PBlistID == undefined)
+  
+    }//for loop
+
+
+
+  }//if(jsonData && jsonData.length)
+  else{ 
+    Platform.Response.Write("####JSON Data is not fetched properly");
+  }// else of JSONdata
+
+
+</script>
